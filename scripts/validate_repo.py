@@ -47,6 +47,20 @@ def main():
     # Required baseline artifacts
     for rel in ['AGENTS.md','README.md','VERSION','scripts/my_sdd.py','.agents/skills/testing/SKILL.md','.agents/skills/spec-lifecycle/SKILL.md']:
         if not (ROOT/rel).exists(): errors.append(f'missing {rel}')
+    # Validate harness defaults and package manifest without importing the runtime.
+    for filename in ("CONTEXT.yaml", "POLICIES.yaml", "WORKFLOWS.yaml", "TOOLS.yaml"):
+        try:
+            data = json.loads((ROOT / ".agents" / "harness" / filename).read_text(encoding="utf-8"))
+            if not isinstance(data, dict): errors.append(f"{filename}: expected JSON-compatible object")
+        except Exception as exc: errors.append(f"{filename}: invalid configuration: {exc}")
+    try:
+        manifest = json.loads((ROOT / "MANIFEST.json").read_text(encoding="utf-8"))
+        paths = manifest["files"]
+        if manifest["version"] != (ROOT / "VERSION").read_text().strip() or manifest["file_count"] != len(set(paths)):
+            errors.append("MANIFEST version/count mismatch")
+        for rel in paths:
+            if not (ROOT / rel).is_file(): errors.append(f"MANIFEST missing {rel}")
+    except Exception as exc: errors.append(f"MANIFEST invalid: {exc}")
     if errors:
         print('\n'.join('ERROR: '+e for e in errors), file=sys.stderr)
         return 1

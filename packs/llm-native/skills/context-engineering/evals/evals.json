@@ -1,0 +1,11 @@
+{
+  "skill_name": "context-engineering",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "An assistant reads a whole repository for a small bug fix.",
+      "expected_output": "Selects relevant rules/specs; budgets context, reports limits and avoids loading irrelevant data.",
+      "files": []
+    }
+  ]
+}

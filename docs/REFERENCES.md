@@ -24,3 +24,7 @@ my-SDD is an original synthesis. It intentionally does not vendor or concatenate
 - Hypothesis documentation: property-based testing concepts.
 
 When borrowing implementation material in future revisions, verify the source license and add explicit attribution as required. Prefer extracting principles over copying prose/code.
+
+## LLM-native architecture
+
+- Maia et al., *LLM-native applications as a paradigm for AI-driven software architecture: Taxonomy, application families, and architecting practices*, The Journal of Systems and Software 245 (2027), 113183, DOI: https://doi.org/10.1016/j.jss.2026.113183. The pack adapts the paper's conceptual dimensions; the separate executable engineering Harness is an original design decision, not a claim made by the paper.

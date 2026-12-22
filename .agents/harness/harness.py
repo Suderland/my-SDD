@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Development harness CLI; independent of any language-model provider."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from common import HarnessError
+from config import load
+from context_loader import select
+from orchestrator import advance, audit, run_tool, verify
+
+
+def context_args(parser):
+    parser.add_argument("--kind")
+    parser.add_argument("--task", default="", help="Local classification hint; not persisted")
+    parser.add_argument("--skill", action="append", default=[])
+    parser.add_argument("--spec", action="append", default=[])
+    parser.add_argument("--reference", action="append", default=[])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    commands = parser.add_subparsers(dest="command", required=True)
+    context = commands.add_parser("context")
+    context_args(context)
+    context.add_argument("--feature")
+    context.add_argument("--budget", type=int)
+    context.add_argument("--emit", action="store_true", help="Include selected document content in stdout")
+    transition = commands.add_parser("transition")
+    transition.add_argument("feature")
+    transition.add_argument("requirement")
+    transition.add_argument("status", choices=["in_progress", "implemented", "blocked", "deferred", "cancelled"])
+    transition.add_argument("--reason")
+    transition.add_argument("--approved", action="store_true", help="Declare external human approval; not identity verification")
+    context_args(transition)
+    gate = commands.add_parser("verify")
+    gate.add_argument("feature")
+    gate.add_argument("requirement")
+    tool = commands.add_parser("tool")
+    tool.add_argument("name")
+    tool.add_argument("--approved", action="store_true")
+    for sub in (gate, tool):
+        sub.add_argument("--trust-project-tools", action="store_true")
+    report = commands.add_parser("audit")
+    report.add_argument("--strict", action="store_true")
+    report.add_argument("--fresh", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        root = args.root.resolve(strict=True)
+        config = load(root)
+        if args.command == "context":
+            manifest, documents, hit = select(root, config, kind=args.kind, task=args.task, feature=args.feature,
+                                               specs=args.spec, skills=args.skill, references=args.reference, budget=args.budget)
+            result = {"manifest": manifest, "cache_hit": hit}
+            if args.emit:
+                result["documents"] = documents
+        elif args.command == "transition":
+            result = advance(root, config, args.feature, args.requirement, args.status, kind=args.kind,
+                             task=args.task, approved=args.approved, reason=args.reason, skills=args.skill,
+                             specs=args.spec, references=args.reference)
+        elif args.command == "verify":
+            result = verify(root, config, args.feature, args.requirement, trusted=args.trust_project_tools)
+        elif args.command == "tool":
+            result = run_tool(root, config, args.name, trusted=args.trust_project_tools, approved=args.approved)
+        else:
+            result = audit(root, config, strict=args.strict, fresh=args.fresh)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 1 if result.get("passed") is False or result.get("status") in {"failed", "timeout", "unavailable"} else 0
+    except (HarnessError, OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"Harness error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

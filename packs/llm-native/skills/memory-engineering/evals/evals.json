@@ -1,0 +1,11 @@
+{
+  "skill_name": "memory-engineering",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Share long-term customer memory across a multi-tenant system.",
+      "expected_output": "Enforces tenant isolation, retention, retrieval admission and deletion; does not share indiscriminately.",
+      "files": []
+    }
+  ]
+}

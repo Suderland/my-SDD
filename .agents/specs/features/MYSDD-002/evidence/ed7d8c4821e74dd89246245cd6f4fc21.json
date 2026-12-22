@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "ed7d8c4821e74dd89246245cd6f4fc21",
+  "feature": "MYSDD-002",
+  "requirement": "REQ-HARNESS-001",
+  "timestamp": "2026-12-22T01:54:55.520458+00:00",
+  "passed": true,
+  "snapshot_before": {
+    "sha256": "cc4484653a4e9903f5e27088421b2542aee061b6cf9c1c5821aecf7c4d24061e",
+    "files": 90,
+    "bytes": 167418
+  },
+  "snapshot_after": {
+    "sha256": "cc4484653a4e9903f5e27088421b2542aee061b6cf9c1c5821aecf7c4d24061e",
+    "files": 90,
+    "bytes": 167418
+  },
+  "state_unchanged": true,
+  "context_id": "e4d8623c7d0490d7830bb00e6ce75e35097eec67ed7b2ee62ea664826a9b5621",
+  "policy_sha256": "dc8aab587122a34d0eb79620b85b36f365277fc28b7debc42e0e7812b5e0bf08",
+  "required_categories": [
+    "e2e",
+    "mutation",
+    "unit"
+  ],
+  "waivers": {},
+  "acceptance_tools": [
+    "context_acceptance",
+    "structure"
+  ],
+  "checks": [
+    {
+      "tool": "context_acceptance",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 924
+    },
+    {
+      "tool": "e2e",
+      "category": "e2e",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 1023
+    },
+    {
+      "tool": "mutation",
+      "category": "mutation",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 4821
+    },
+    {
+      "tool": "structure",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 65
+    },
+    {
+      "tool": "unit",
+      "category": "unit",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 125
+    }
+  ],
+  "receipt_sha256": "f7868e11bc881d978431cfab7f9ba6b199867796e8b3cdc34f3eb52214269007"
+}

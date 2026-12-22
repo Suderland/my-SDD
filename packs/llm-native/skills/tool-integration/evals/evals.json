@@ -1,0 +1,11 @@
+{
+  "skill_name": "tool-integration",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add an external payment-like write tool to a model agent.",
+      "expected_output": "Requires typed contracts, authorization, explicit approvals, idempotency and no arbitrary commands.",
+      "files": []
+    }
+  ]
+}

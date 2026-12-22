@@ -1,0 +1,11 @@
+{
+  "skill_name": "llm-evaluation",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Evaluate a RAG agent that achieves a high single LLM judge score.",
+      "expected_output": "Defines task criteria, retrieval metrics, repeat trials, human calibration and regression thresholds.",
+      "files": []
+    }
+  ]
+}

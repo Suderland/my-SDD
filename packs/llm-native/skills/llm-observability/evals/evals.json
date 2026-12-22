@@ -1,0 +1,11 @@
+{
+  "skill_name": "llm-observability",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Debug a failing agent without storing secrets or model reasoning.",
+      "expected_output": "Records correlation IDs, versioned references and outcomes, avoids raw sensitive content.",
+      "files": []
+    }
+  ]
+}

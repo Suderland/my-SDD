@@ -1,0 +1,11 @@
+{
+  "skill_name": "multimodal-engineering",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Process scanned invoices with inconsistent OCR and confidential fields.",
+      "expected_output": "Defines file validation, extraction provenance, privacy, uncertainty and adversarial/noisy tests.",
+      "files": []
+    }
+  ]
+}

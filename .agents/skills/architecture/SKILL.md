@@ -48,3 +48,5 @@ Prefer high cohesion within modules and explicit contracts between modules. Prev
 - distributed systems without a real deployment/scale/team boundary need;
 - speculative microservices;
 - architecture diagrams that do not match the code.
+
+For LLM-native products, use the optional LLM-native pack when installed. Distinguish the Development Harness (engineering workflow) from a Runtime Harness (the application's reasoning and tool execution). Keep domain invariants and permissions in deterministic code; treat model outputs as untrusted proposals.

@@ -53,3 +53,7 @@ A reconciliation pass checks for:
 - tests that do not prove acceptance criteria;
 - plan/spec contradictions;
 - stale blockers or waivers.
+
+## Executable quality gate
+
+The Development Harness keeps this state shape. Start an explicit workflow, mark implementation, then run the required tests and requirement-specific acceptance checks; a successful gate writes a versioned receipt under feature evidence/ and transitions to verified. The index is regenerated after successful state changes. `audit --strict` rejects legacy evidence; `--fresh` additionally compares historical receipts to current source (use only when appropriate). See the installed Harness README.

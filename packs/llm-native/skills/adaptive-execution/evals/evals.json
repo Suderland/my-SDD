@@ -1,0 +1,11 @@
+{
+  "skill_name": "adaptive-execution",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "An agent retries a failed tool indefinitely.",
+      "expected_output": "Defines bounded retry and termination, safe fallback and recovery metrics.",
+      "files": []
+    }
+  ]
+}

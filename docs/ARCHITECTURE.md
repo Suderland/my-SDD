@@ -4,7 +4,7 @@
 
 my-SDD is a portable engineering governance layer for AI coding agents. It separates stable reusable engineering guidance from project-specific truth.
 
-## Three-part model
+## Engineering contract and three supporting components
 
 ### AGENTS.md — governance
 
@@ -22,11 +22,20 @@ Core Skills are installed into every project. Each Skill should be cohesive, con
 
 Project-specific requirements, plans, tasks, architecture decisions, data/API specifications and current execution state live here. The directory starts empty.
 
+### `.agents/harness/` — executable development controls
+
+The Development Harness is installed by default and used explicitly through a provider-neutral CLI. It separates contextual reasoning from deterministic control. Versioned context manifests, workflow transitions, command allowlists, policy checks, evidence receipts and audit are executable; the LLM remains responsible for classification judgment, domain reasoning, plans and implementation. Project-specific gate configuration lives in preserved `.agents/specs/HARNESS.json`. External enforcement still requires trusted CI and isolation; local files are not a security boundary.
+
+### Runtime Harness — separate, optional
+
+A product may be conventional or LLM-native. The LLM-native pack supplies architecture Skills and a small copy/adapt runtime starter. This is never installed into application source automatically: product runtime contracts, retrieval, memory, tools, model provider, approval and governance remain project-specific design decisions.
+
 ## Core and packs
 
 - **Core**: universal engineering Skills copied from `.agents/skills/`.
 - **Backend pack**: backend development, API, database and observability.
 - **Frontend pack**: frontend architecture and accessibility.
+- **LLM-native pack**: eight architectural dimensions plus evaluation and explicit adaptive execution.
 - **Stack packs**: technology-specific implementation guidance; intentionally sparse in v0.1.
 - **Maintainer pack**: Skill authoring/evaluation and release workflow for the my-SDD repository itself; not installed in normal projects.
 
@@ -40,4 +49,4 @@ The primary optimization target is decision quality per token loaded. Skills sho
 
 ## Update boundary
 
-`my_sdd.py update` may update framework-owned `AGENTS.md` and installed Skills. It must never modify `.agents/specs/`.
+`my_sdd.py update` may update framework-owned `AGENTS.md` and installed Skills and Harness defaults. Checksum-managed local changes are protected and legacy replacements backed up. It must never modify `.agents/specs/`.

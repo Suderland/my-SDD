@@ -1,0 +1,7 @@
+{
+  "required_categories": ["unit", "e2e", "mutation"],
+  "approval_kinds": ["security_change"],
+  "max_timeout_seconds": 1800,
+  "snapshot_max_files": 20000,
+  "snapshot_max_bytes": 104857600
+}

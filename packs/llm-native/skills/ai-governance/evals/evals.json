@@ -1,0 +1,11 @@
+{
+  "skill_name": "ai-governance",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Let a model decide whether an API call is permitted.",
+      "expected_output": "Adds independent deterministic policy enforcement and human approvals rather than trusting model decisions.",
+      "files": []
+    }
+  ]
+}
