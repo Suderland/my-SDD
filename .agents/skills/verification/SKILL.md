@@ -37,3 +37,5 @@ Completion requires observed evidence.
 - Distinguish pre-existing failures from regressions introduced by the change.
 - Do not weaken gates to obtain green output.
 - When a required check cannot run, report the limitation and residual risk explicitly.
+
+If the project uses the Development Harness, use its evidence gate for persisted requirements and audit receipts in CI. Configure meaningful acceptance commands, not always-passing placeholders. Inspect source scope, existing waivers and checks before declaring trust; a successful receipt is not a substitute for review of the actual acceptance criteria.

@@ -68,3 +68,7 @@ python .agents/skills/spec-lifecycle/scripts/spec_status.py .
 ```
 
 The script reads `STATE.json` files and writes the generated `INDEX.md`. Do not hand-edit generated progress values.
+
+## Executable Harness (when installed and adopted)
+
+Use the harness context/transition/verify/audit commands described in `.agents/harness/README.md`. Preserve stable requirement IDs and task links. Configure actual acceptance checks per requirement; never bypass a failed gate by editing state or receipts. After transitions, regenerate the existing index. Existing legacy evidence stays readable and can be reverified via an explicit return to in_progress.

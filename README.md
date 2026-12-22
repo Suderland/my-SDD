@@ -42,21 +42,18 @@ Com isso, um novo sistema já nasce com uma base consistente para:
 
 ## Modelo mental
 
-A arquitetura possui um tronco e dois galhos principais:
+A arquitetura possui um tronco e três componentes complementares:
 
 ```text
                          AGENTS.md
                              │
                   contrato de engenharia
                              │
-              ┌──────────────┴──────────────┐
-              │                             │
-              ▼                             ▼
-       .agents/skills/               .agents/specs/
-       COMO engenheirar              O QUE este sistema exige
-       reutilizável                  específico do projeto
-              │                             │
-              └──────────────┬──────────────┘
+              ┌──────────────┼──────────────┐
+              ▼              ▼              ▼
+       .agents/skills/  .agents/specs/  .agents/harness/
+       COMO fazer      O QUE fazer     COMO controlar
+              └──────────────┼──────────────┘
                              ▼
                  planejar → implementar → verificar
 ```
@@ -103,6 +100,12 @@ Contém conhecimento exclusivo do sistema atual:
 
 A pasta começa vazia em um novo projeto e cresce somente conforme o sistema é especificado.
 
+### `.agents/harness/`
+
+O **Development Harness** executa controles independentemente do provedor de LLM. Ele seleciona Skills/Specs e referências sob demanda, aplica um orçamento estimado, versiona o contexto e registra metadados sem guardar prompts. A máquina de estados usa os arquivos STATE.json existentes; o gate executa comandos de testes e critérios de aceitação registrados pelo projeto antes de marcar verified.
+
+A configuração do produto fica em `.agents/specs/HARNESS.json` (não é sobrescrita pelo instalador). Consulte o [guia do Harness](.agents/harness/README.md) para exemplos e limites. O CLI é uma fronteira de execução cooperativa: não intercepta automaticamente ferramentas de terceiros e não substitui CI confiável, permissões externas ou revisão de código.
+
 ---
 
 # O que existe no projeto
@@ -142,6 +145,17 @@ Opcional para projetos com interface:
 
 - `frontend-development`;
 - `accessibility`.
+
+## LLM-Native Pack
+
+Opcional para aplicações com LLMs em runtime. Dez Skills cobrem orquestração, contexto, RAG, ferramentas, memória, governança, observabilidade, avaliação, adaptabilidade e multimodalidade. Inclui um starter de Runtime Harness separado do Development Harness; é exemplo adaptável, não um runtime pronto para produção.
+
+```bash
+python scripts/my_sdd.py init ../meu-saas --backend --llm-native
+python scripts/my_sdd.py update ../meu-saas --llm-native
+```
+
+Veja [LLM-native pack](packs/llm-native/README.md) e o [catálogo completo](docs/SKILL-CATALOG.md).
 
 ## Stack Packs
 
@@ -347,6 +361,7 @@ meu-saas/
 └── .agents/
     ├── skills/
     │   └── ...
+    ├── harness/
     └── specs/
 ```
 
@@ -368,7 +383,7 @@ Depois atualize um projeto já inicializado:
 python scripts/my_sdd.py update /caminho/do/projeto
 ```
 
-A atualização mantém os packs registrados na instalação e atualiza somente arquivos gerenciados pela `my-SDD`.
+A atualização mantém os packs registrados e permite adicionar novos. A partir de 0.2.0, arquivos gerenciados têm checksums; alterações locais não são sobrescritas sem `--force`, que primeiro cria backup. Migrações de locks 0.1.0 sem checksums preservam cópias dos arquivos substituídos. Specs, HARNESS.json e metadados de execução permanecem intactos.
 
 **Ela não sobrescreve:**
 
@@ -379,6 +394,22 @@ A atualização mantém os packs registrados na instalação e atualiza somente 
 As Specs pertencem ao projeto e são preservadas.
 
 ---
+
+# Uso do Harness
+
+Após instalar, execute na raiz do projeto:
+
+```bash
+python .agents/harness/harness.py context --kind bugfix --emit
+python .agents/harness/harness.py transition AUTH-001 REQ-AUTH-001 in_progress --kind new_feature
+python .agents/harness/harness.py transition AUTH-001 REQ-AUTH-001 implemented
+python .agents/harness/harness.py verify AUTH-001 REQ-AUTH-001 --trust-project-tools
+python .agents/harness/harness.py audit --strict
+```
+
+Os comandos de feature pressupõem Specs existentes e configuração real de ferramentas/testes no HARNESS.json. Não há testes fictícios habilitados por padrão. O gate produz evidências duráveis; um erro, timeout, categoria ausente ou alteração do código durante testes impede a transição. Os logs e cache são metadados locais. O orçamento de tokens é aproximado e depende do modelo real.
+
+Veja [.agents/harness/README.md](.agents/harness/README.md) para configuração, waivers e limites de segurança.
 
 # Consultar a instalação
 
@@ -418,10 +449,12 @@ my-SDD/
 ├── CHANGELOG.md
 ├── VERSION
 ├── .agents/
-│   └── skills/                 # Core
+│   ├── skills/                 # Core
+│   └── harness/                # Development Harness
 ├── packs/
 │   ├── backend/skills/
 │   ├── frontend/skills/
+│   ├── llm-native/skills/
 │   └── stacks/
 ├── maintainer/
 │   └── skills/
@@ -447,6 +480,7 @@ Executar testes automatizados:
 
 ```bash
 python -m unittest discover -s tests -v
+python scripts/mutation_check.py
 ```
 
 A CI executa essas verificações para impedir regressões estruturais.
@@ -502,6 +536,6 @@ O resultado esperado é menos trabalho repetitivo, menos decisões esquecidas, m
 
 ## Versão
 
-Versão atual: **0.1.0**.
+Versão atual: **0.2.0**.
 
-Esta é a baseline arquitetural inicial. As Skills devem continuar sendo avaliadas e refinadas com uso real antes de uma versão estável `1.0`.
+Esta versão evolui a baseline arquitetural inicial com controles executáveis e pack LLM-native. As Skills devem continuar sendo avaliadas e refinadas com uso real antes de uma versão estável `1.0`.

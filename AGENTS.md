@@ -31,6 +31,8 @@ Before non-trivial work:
 4. Load only those Skills.
 5. Load a Skill's references only when the task requires them.
 
+When the Development Harness is installed, prefer `python .agents/harness/harness.py context --kind <task-type> [--feature <ID>] --emit` for a bounded, versioned context selection. Add relevant project-wide Specs, Skills and references explicitly; do not treat an incomplete selection as sufficient. Consult `.agents/harness/README.md` only when using it. For LLM-native features select the optional pack Skills when installed.
+
 Do not recursively read the entire `.agents/` tree. Do not load all Skills "just in case".
 
 If `.agents/specs/` is absent or empty, treat the project as having no persisted Specs yet.
@@ -130,6 +132,8 @@ Default requirement states:
 Side states: `blocked`, `deferred`, `cancelled`.
 
 `verified` is the normal terminal success state. Code presence alone is insufficient.
+
+If the project adopts the executable Harness, transition persisted feature requirements through its CLI. Never manually assign `verified` to bypass its gate. Configure project-specific test/acceptance commands in `.agents/specs/HARNESS.json`, and use the Harness audit in trusted CI to detect missing receipts. Legacy evidence remains readable; strict audit identifies records needing migration. Harness approvals and receipts are local declarations and evidence, not access-control guarantees.
 
 After meaningful implementation work, reconcile the relevant Spec, tasks, state, code and tests.
 

@@ -1,0 +1,158 @@
+{
+  "tools": {
+    "unit": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_runtime_harness.py",
+        "-v"
+      ],
+      "category": "unit"
+    },
+    "e2e": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_harness.py",
+        "-v",
+        "-k",
+        "test_e2e_gate_and_durable_audit"
+      ],
+      "category": "e2e"
+    },
+    "mutation": {
+      "argv": [
+        "python",
+        "scripts/mutation_check.py"
+      ],
+      "category": "mutation",
+      "timeout_seconds": 120
+    },
+    "context_acceptance": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_harness.py",
+        "-v",
+        "-k",
+        "context"
+      ],
+      "category": "acceptance"
+    },
+    "tool_acceptance": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_harness.py",
+        "-v",
+        "-k",
+        "tool"
+      ],
+      "category": "acceptance"
+    },
+    "gate_acceptance": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_harness.py",
+        "-v"
+      ],
+      "category": "acceptance"
+    },
+    "upgrade_acceptance": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_installer_upgrade.py",
+        "-v"
+      ],
+      "category": "acceptance"
+    },
+    "pack_acceptance": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_runtime_harness.py",
+        "-v"
+      ],
+      "category": "acceptance"
+    },
+    "structure": {
+      "argv": [
+        "python",
+        "scripts/validate_repo.py"
+      ],
+      "category": "acceptance"
+    }
+  },
+  "acceptance": {
+    "REQ-HARNESS-001": [
+      "context_acceptance",
+      "structure"
+    ],
+    "REQ-HARNESS-002": [
+      "tool_acceptance",
+      "structure"
+    ],
+    "REQ-HARNESS-003": [
+      "gate_acceptance",
+      "structure"
+    ],
+    "REQ-HARNESS-004": [
+      "upgrade_acceptance",
+      "structure"
+    ],
+    "REQ-HARNESS-005": [
+      "pack_acceptance",
+      "structure"
+    ]
+  },
+  "source_paths": [
+    "scripts",
+    "tests",
+    "packs",
+    "docs",
+    ".agents/skills",
+    ".github",
+    "README.md",
+    "VERSION",
+    "MANIFEST.json",
+    "CHANGELOG.md",
+    ".gitignore"
+  ]
+}

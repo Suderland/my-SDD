@@ -1,0 +1,9 @@
+{
+  "not_started": ["in_progress", "blocked", "deferred", "cancelled"],
+  "in_progress": ["implemented", "blocked", "deferred", "cancelled"],
+  "implemented": ["verified", "in_progress", "blocked", "deferred", "cancelled"],
+  "blocked": ["in_progress", "deferred", "cancelled"],
+  "deferred": ["in_progress", "cancelled"],
+  "cancelled": [],
+  "verified": ["in_progress"]
+}

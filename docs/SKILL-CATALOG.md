@@ -28,6 +28,21 @@
 - `frontend-development`
 - `accessibility`
 
+## LLM-native pack (optional)
+
+| Skill | Purpose |
+|---|---|
+| `agent-orchestration` | Bounded plans, state machines, tool coordination and delegation |
+| `context-engineering` | Context budgets, selective loading and isolation |
+| `rag-engineering` | External knowledge, retrieval quality and provenance |
+| `tool-integration` | Typed calls, permissions, errors and idempotency |
+| `memory-engineering` | Context persistence, retention and retrieval |
+| `ai-governance` | Runtime policy enforcement, privacy and approvals |
+| `llm-observability` | Metadata traces, usage, costs and diagnostics |
+| `llm-evaluation` | Behavioral datasets, test criteria and model regressions |
+| `adaptive-execution` | Bounded adaptation, replanning and fallback |
+| `multimodal-engineering` | Validated multimodal inputs and provenance |
+
 ## Maintainer pack
 
 - `skill-authoring`

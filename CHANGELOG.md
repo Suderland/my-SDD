@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Added provider-independent Development Harness: selective context, metadata cache, tool registry, workflow state transitions, evidence-backed quality gate and audit.
+- Added opt-in LLM-native pack and Runtime Harness starter.
+- Added checksum-protected installer updates and project-owned configuration preservation; legacy replacements are backed up.
+- Added automated tests and targeted mutation checks; no external Python runtime dependency.
+
 ## 0.1.0
 
 Initial architecture baseline.

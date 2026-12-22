@@ -1,0 +1,86 @@
+{
+  "context_strategy": "progressive_disclosure",
+  "budget_tokens": 16000,
+  "bytes_per_token_estimate": 3,
+  "routing": {
+    "new_feature": [
+      "requirements-discovery",
+      "spec-lifecycle",
+      "architecture",
+      "testing",
+      "verification"
+    ],
+    "bugfix": [
+      "debugging",
+      "testing",
+      "verification"
+    ],
+    "security_change": [
+      "security",
+      "architecture",
+      "testing",
+      "verification"
+    ],
+    "refactoring": [
+      "software-design",
+      "code-quality",
+      "testing",
+      "verification"
+    ],
+    "documentation": [
+      "documentation",
+      "verification"
+    ],
+    "llm_native": [
+      "agent-orchestration",
+      "context-engineering",
+      "llm-evaluation",
+      "ai-governance",
+      "verification"
+    ],
+    "general": [
+      "requirements-discovery",
+      "verification"
+    ],
+    "rag": [
+      "rag-engineering",
+      "context-engineering",
+      "llm-evaluation",
+      "ai-governance",
+      "verification"
+    ],
+    "tool_integration": [
+      "tool-integration",
+      "agent-orchestration",
+      "ai-governance",
+      "llm-evaluation",
+      "verification"
+    ],
+    "memory": [
+      "memory-engineering",
+      "context-engineering",
+      "ai-governance",
+      "llm-evaluation",
+      "verification"
+    ],
+    "multimodal": [
+      "multimodal-engineering",
+      "context-engineering",
+      "ai-governance",
+      "llm-evaluation",
+      "verification"
+    ],
+    "adaptive": [
+      "adaptive-execution",
+      "agent-orchestration",
+      "llm-observability",
+      "llm-evaluation",
+      "verification"
+    ],
+    "ai_observability": [
+      "llm-observability",
+      "llm-evaluation",
+      "verification"
+    ]
+  }
+}

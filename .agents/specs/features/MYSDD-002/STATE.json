@@ -1,0 +1,84 @@
+{
+  "feature": "MYSDD-002",
+  "name": "Executable harness and LLM-native pack",
+  "stage": "verified",
+  "requirements": {
+    "REQ-HARNESS-001": {
+      "status": "verified",
+      "tasks": [
+        "TASK-HARNESS-001"
+      ],
+      "evidence": [
+        "harness:evidence/ed7d8c4821e74dd89246245cd6f4fc21.json"
+      ],
+      "blocked_by": null,
+      "workflow": {
+        "kind": "new_feature",
+        "context_id": "e4d8623c7d0490d7830bb00e6ce75e35097eec67ed7b2ee62ea664826a9b5621",
+        "approval_declared": false
+      }
+    },
+    "REQ-HARNESS-002": {
+      "status": "verified",
+      "tasks": [
+        "TASK-HARNESS-002"
+      ],
+      "evidence": [
+        "harness:evidence/844e795ae3e640c3ad1c0af52572c953.json"
+      ],
+      "blocked_by": null,
+      "workflow": {
+        "kind": "new_feature",
+        "context_id": "66ec513fce5bbabb7d4b582b1bc0c4a8f3f49caed219ee879dfdcf003f3acc87",
+        "approval_declared": false
+      }
+    },
+    "REQ-HARNESS-003": {
+      "status": "verified",
+      "tasks": [
+        "TASK-HARNESS-003"
+      ],
+      "evidence": [
+        "harness:evidence/b49ce19994c34c59acea38475a22eea3.json"
+      ],
+      "blocked_by": null,
+      "workflow": {
+        "kind": "new_feature",
+        "context_id": "5964fd37e975a99da7b88106fa575016cfc26c1f257ee253fa185991896930a7",
+        "approval_declared": false
+      }
+    },
+    "REQ-HARNESS-004": {
+      "status": "verified",
+      "tasks": [
+        "TASK-HARNESS-004"
+      ],
+      "evidence": [
+        "harness:evidence/a62c671eddb344728a389ecdac26f7ee.json"
+      ],
+      "blocked_by": null,
+      "workflow": {
+        "kind": "new_feature",
+        "context_id": "85b9eb8e1bb49a4484f4b8b8632ed4d7d8855d498fce6ca9222f59723699b1f5",
+        "approval_declared": false
+      }
+    },
+    "REQ-HARNESS-005": {
+      "status": "verified",
+      "tasks": [
+        "TASK-HARNESS-005"
+      ],
+      "evidence": [
+        "harness:evidence/506fb33e7d7f423ba14c3ba15a71a07b.json"
+      ],
+      "blocked_by": null,
+      "workflow": {
+        "kind": "new_feature",
+        "context_id": "3560cbc545b24e87983d0a23b4a713551e6daff0b2ee40af7e36299f115e0a72",
+        "approval_declared": false
+      }
+    }
+  },
+  "test_waivers": {},
+  "updated_at": "2026-12-22T01:55:27.836651+00:00"
+}
