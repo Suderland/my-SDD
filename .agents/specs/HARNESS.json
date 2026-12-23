@@ -118,6 +118,19 @@
         "scripts/validate_repo.py"
       ],
       "category": "acceptance"
+    },
+    "planning_acceptance": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_planning.py"
+      ],
+      "category": "acceptance"
     }
   },
   "acceptance": {
@@ -140,6 +153,10 @@
     "REQ-HARNESS-005": [
       "pack_acceptance",
       "structure"
+    ],
+    "REQ-PLAN-001": [
+      "planning_acceptance",
+      "structure"
     ]
   },
   "source_paths": [
@@ -153,6 +170,7 @@
     "VERSION",
     "MANIFEST.json",
     "CHANGELOG.md",
-    ".gitignore"
+    ".gitignore",
+    "REQUIREMENTS.md"
   ]
 }

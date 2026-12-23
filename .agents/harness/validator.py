@@ -45,7 +45,7 @@ def snapshot(root, config):
     count = 0
     for path in sorted(files):
         rel = path.relative_to(root)
-        if excluded(rel):
+        if excluded(rel) or (rel.as_posix() == "ROADMAP.md" and (root / ".agents/specs/roadmap.json").is_file()):
             continue
         size += path.stat().st_size
         if size > max_bytes:

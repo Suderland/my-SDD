@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 2026-12-23
+
+Planejamento opcional com --planning, modelos de requisitos, painel automático, validação de vínculos, consultas de sprint e testes de regressão. A instalação sem planejamento conserva as specs vazias em projetos novos.
+
 ## 0.2.0
 
 - Added provider-independent Development Harness: selective context, metadata cache, tool registry, workflow state transitions, evidence-backed quality gate and audit.

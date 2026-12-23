@@ -41,6 +41,9 @@ def run_tool(root, config, name, *, trusted=False, approved=False):
 
 
 def regenerate_index(root):
+    from planning import CONFIG, sync
+    if (root / CONFIG).exists():
+        sync(root)
     # Existing deterministic generator remains the single source of index semantics.
     script = root / ".agents/skills/spec-lifecycle/scripts/spec_status.py"
     try:
@@ -56,6 +59,9 @@ def advance(root, config, feature, requirement, new, *, kind=None, task="", appr
     if new == "verified":
         raise HarnessError("Use verify; direct verified transitions are forbidden")
     with operation_lock(root):
+        from planning import CONFIG, load_plan
+        if (root / CONFIG).exists():
+            load_plan(root)
         folder, state_path, state, info = feature_state(root, feature, requirement)
         old = info.get("status")
         if not transition_allowed(config["workflows"], old, new):
@@ -83,6 +89,9 @@ def verify(root, config, feature, requirement, *, trusted=False):
     if not trusted:
         raise HarnessError("Verification requires --trust-project-tools")
     with operation_lock(root):
+        from planning import CONFIG, load_plan
+        if (root / CONFIG).exists():
+            load_plan(root)
         folder, state_path, state, info = feature_state(root, feature, requirement)
         if info.get("status") != "implemented" or not info.get("workflow"):
             raise HarnessError("Requirement must be implemented via the harness before verification")

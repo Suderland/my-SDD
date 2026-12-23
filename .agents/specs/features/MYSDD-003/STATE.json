@@ -1,0 +1,24 @@
+{
+  "feature": "MYSDD-003",
+  "name": "Planejamento reutilizável",
+  "stage": "delivery",
+  "requirements": {
+    "REQ-PLAN-001": {
+      "status": "verified",
+      "tasks": [
+        "TASK-PLAN-001"
+      ],
+      "evidence": [
+        "harness:evidence/09fad096d77b4de5bb8a9e927a010621.json"
+      ],
+      "blocked_by": null,
+      "workflow": {
+        "kind": "new_feature",
+        "context_id": "38903cbdbd155c07f0f1f984e2f6241795663ed4ad7cc56afb4b9b466c1c5a28",
+        "approval_declared": false
+      }
+    }
+  },
+  "test_waivers": {},
+  "updated_at": "2026-12-23T18:35:16.608464+00:00"
+}

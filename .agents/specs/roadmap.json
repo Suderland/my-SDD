@@ -1,0 +1,81 @@
+{
+  "title": "my-SDD | Entregas do framework",
+  "sprints": [
+    {
+      "id": "S01",
+      "title": "Harness e pacotes",
+      "phase": "Base",
+      "release": "0.2.0"
+    },
+    {
+      "id": "S02",
+      "title": "Planejamento opcional",
+      "phase": "Extensões",
+      "release": "0.3.0"
+    }
+  ],
+  "items": [
+    {
+      "id": "REQ-HARNESS-001",
+      "ref": "RF-SDD-01",
+      "title": "Contexto seletivo",
+      "sprint": "S01",
+      "priority": "P0",
+      "points": 3,
+      "depends": []
+    },
+    {
+      "id": "REQ-HARNESS-002",
+      "ref": "RF-SDD-02",
+      "title": "Execução controlada",
+      "sprint": "S01",
+      "priority": "P0",
+      "points": 5,
+      "depends": []
+    },
+    {
+      "id": "REQ-HARNESS-003",
+      "ref": "RF-SDD-03",
+      "title": "Evidência e auditoria",
+      "sprint": "S01",
+      "priority": "P0",
+      "points": 5,
+      "depends": []
+    },
+    {
+      "id": "REQ-HARNESS-004",
+      "ref": "RF-SDD-04",
+      "title": "Instalação incremental",
+      "sprint": "S01",
+      "priority": "P0",
+      "points": 3,
+      "depends": []
+    },
+    {
+      "id": "REQ-HARNESS-005",
+      "ref": "RF-SDD-05",
+      "title": "Aplicações com IA",
+      "sprint": "S01",
+      "priority": "P1",
+      "points": 5,
+      "depends": []
+    },
+    {
+      "id": "REQ-PLAN-001",
+      "ref": "RF-SDD-06",
+      "title": "Planejamento e progresso",
+      "sprint": "S02",
+      "priority": "P0",
+      "points": 8,
+      "depends": [
+        "REQ-HARNESS-003",
+        "REQ-HARNESS-004"
+      ]
+    }
+  ],
+  "notes": [
+    "Pontos retrospectivos são estimativas relativas. A versão alvo não representa uma tag publicada.",
+    "A auditoria estrita confere recibos históricos. A CI valida a árvore atual."
+  ],
+  "debt": []
+}

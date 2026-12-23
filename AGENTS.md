@@ -172,3 +172,7 @@ A material requirement is done only when:
 7. requirement state is `verified`.
 
 If any required evidence is missing, report the work as incomplete rather than overstating completion.
+
+## 14. Optional planning
+
+When .agents/specs/roadmap.json and scripts/project.py exist, consult REQUIREMENTS.md by stable reference and run `python scripts/project.py next`. Resolve dependencies before implementation. Update scope, Sprint and tasks together. Use only Harness transitions for status. Never hand-edit ROADMAP.md. Run `python scripts/update_roadmap.py` after scope changes, `python scripts/project.py audit` and `python .agents/harness/harness.py audit --strict` before delivery. A failed update requires reconciliation with STATE.json before retrying.

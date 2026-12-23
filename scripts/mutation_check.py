@@ -8,6 +8,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTANTS = [
+    ("verified-only", ".agents/harness/planning.py", 'if r["status"] == "verified"]', 'if r["status"] in ("verified","implemented")]', "test_planning.PlanningTests.test_progress"),
+    ("dependency", ".agents/harness/planning.py", 'and not r["waiting"]]', ']', "test_planning.PlanningTests.test_dependency"),
     ("budget-guard", ".agents/harness/context_loader.py", "if total > limit:", "if False:", "test_harness.HarnessTests.test_context_hash_cache_budget_and_selection"),
     ("failed-gate", ".agents/harness/orchestrator.py", 'all(c["status"] == "passed" for c in checks)', "True", "test_harness.HarnessTests.test_gate_failure_does_not_verify"),
     ("snapshot-drift", ".agents/harness/orchestrator.py", "and before == after and", "and True and", "test_harness.HarnessTests.test_source_mutation_blocks_gate"),
