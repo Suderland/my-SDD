@@ -1,0 +1,87 @@
+{
+  "version": 2,
+  "security": {
+    "controls": [
+      "authorization",
+      "threat-modeling"
+    ],
+    "report_sha256": "3a029373dec1d8c42a68bbcc85d839fee63301dd612d79c1d88883804c91f80b",
+    "tools": [
+      "review_guard"
+    ]
+  },
+  "id": "1e1828c85c014ffe9ce6af841ae1cd0e",
+  "feature": "MYSDD-004",
+  "requirement": "REQ-SEC-001",
+  "timestamp": "2026-12-24T15:05:14.341595+00:00",
+  "passed": true,
+  "snapshot_before": {
+    "sha256": "51fa2524bec7afccb200b785f254a5a676ee183496d6a5f988af10e2e34ab3cb",
+    "files": 146,
+    "bytes": 285847
+  },
+  "snapshot_after": {
+    "sha256": "51fa2524bec7afccb200b785f254a5a676ee183496d6a5f988af10e2e34ab3cb",
+    "files": 146,
+    "bytes": 285847
+  },
+  "state_unchanged": true,
+  "context_id": "e0bb825271945e1c0d9fb045c3c0e908588182e7459d7b68bbcd9799400acdd9",
+  "policy_sha256": "c469ccf6909943791450b668926949bbe49305525a7edf3476125c312ff0ddf9",
+  "required_categories": [
+    "e2e",
+    "mutation",
+    "security",
+    "unit"
+  ],
+  "waivers": {},
+  "acceptance_tools": [
+    "ReviewTests",
+    "structure"
+  ],
+  "checks": [
+    {
+      "tool": "ReviewTests",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 1467
+    },
+    {
+      "tool": "e2e",
+      "category": "e2e",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 414
+    },
+    {
+      "tool": "mutation",
+      "category": "mutation",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 4724
+    },
+    {
+      "tool": "review_guard",
+      "category": "security",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 1776
+    },
+    {
+      "tool": "structure",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 32
+    },
+    {
+      "tool": "unit",
+      "category": "unit",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 32
+    }
+  ],
+  "receipt_sha256": "52b37cd32dd58e1b5d7e3a0e6e0d705b30a0d675e5823da87658335990a57d2d"
+}

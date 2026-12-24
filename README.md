@@ -1,6 +1,64 @@
-# my-SDD 0.3.0
+# my-SDD 0.6.0
 
-Framework em Python para desenvolver com especificações, skills e um Harness de testes e evidências. Requer Python 3.10+ e Git. A instalação básica usa só a biblioteca padrão.
+O **my-SDD** organiza o trabalho de agentes de programação a partir de requisitos verificáveis. Em *Spec-Driven Development* (SDD), a equipe registra o comportamento esperado e os critérios de aceite antes da implementação. O **Development Harness** é o programa Python que seleciona documentos, controla transições, executa testes configurados e registra o resultado.
+
+Imagine um pedido de correção de autorização. O agente precisa reproduzir a falha e provar que um usuário não consegue alterar os dados de outro. O my-SDD preserva a rota de correção de bug, acrescenta a referência de autorização e exige uma verificação de segurança para concluir o requisito.
+
+## Arquitetura
+
+```mermaid
+flowchart TD
+    U["Pedido + AGENTS.md"] --> C["Harness · tarefa, fase e risco"]
+    I["Índices e metadados das Skills"] --> C
+    S["Specs · critérios, tarefas e estado"] --> C
+    P["HARNESS.json · política e comandos"] --> C
+    C --> M["Manifesto · arquivos, hashes e orçamento"]
+    M -->|emit| A["Agente lê o contexto e altera código e testes"]
+    A --> G{"Verificação do requisito"}
+    P --> G
+    R["Relatório e checagens de segurança, se aplicáveis"] --> G
+    G -->|Falha| F["Mantém pendência e informa o motivo"]
+    F --> A
+    G -->|Sucesso| E["Recibo + STATE.json"]
+    E --> X["Índice de progresso e ROADMAP.md opcional"]
+```
+
+| Componente | Decisão que resolve | Benefício técnico |
+|---|---|---|
+| [AGENTS.md](AGENTS.md) | Que regras o agente deve seguir? | Um contrato compartilhado entre sessões e editores |
+| [Skills](.agents/skills/INDEX.md) | Como executar a tarefa? | Procedimentos reutilizáveis, com detalhes sob demanda |
+| [Specs](.agents/INDEX.md) | Qual comportamento precisa ser entregue? | Cada requisito aponta para tarefas, critérios e evidências |
+| [Harness](.agents/harness/README.md) | O que foi executado e com qual resultado? | Detecta comandos ausentes, falhas, mudanças de fontes e inconsistência de evidências |
+| [Planejamento](ROADMAP.md) | O que está liberado para trabalhar? | Dependências e prioridades orientam a próxima entrega |
+
+Python 3.10+ e Git. A instalação básica usa apenas a biblioteca padrão. O núcleo não requer chave de provedor de IA.
+
+## Economia de contexto
+
+O seletor lê os metadados das Skills localmente. Só devolve os corpos dos documentos escolhidos quando recebe `--emit`. Uma tarefa de documentação, por exemplo, seleciona `documentation` e `verification`. As referências de banco de dados ficam fora da saída até serem necessárias.
+
+<!-- benchmark-start -->
+| Tarefa | Todas as Skills do núcleo | Seleção por tipo | Redução por tipo | Apenas fase de implementação |
+|---|---:|---:|---:|---:|
+| Correção de bug | 10811 | 5452 | 49,6% | 4833 |
+| Nova funcionalidade | 10811 | 7585 | 29,8% | 4345 |
+| Documentação | 10811 | 3995 | 63,0% | 3376 |
+<!-- benchmark-end -->
+
+Reproduza com `python scripts/context_benchmark.py` na raiz do framework. A base inclui o contrato, o índice de progresso e os 11 arquivos SKILL.md do núcleo. A mesma tarefa é comparada sem uma feature, sem riscos adicionais e sem reaproveitar hashes. A última coluna mede apenas uma fase. Somar chamadas de várias fases sem reaproveitamento pode aumentar o total.
+
+O cálculo usa bytes UTF-8, caminho e 32 bytes de margem por documento, divididos por três e arredondados para cima. São estimativas do conteúdo selecionado. A saída JSON, o código, o histórico da conversa, as ferramentas e o tokenizer do modelo mudam o custo real. O CLI não intercepta leituras do editor nem remove conteúdo já enviado.
+
+## Experimente sem modificar um produto
+
+```sh
+python .agents/harness/harness.py context --task "corrigir erro de autorização" --phase implementation
+python .agents/harness/harness.py context --feature MYSDD-004 --requirement REQ-CTX-001 --kind new_feature --phase planning --emit
+python .agents/harness/harness.py index --check
+python scripts/context_benchmark.py
+```
+
+O primeiro comando mostra o manifesto. O segundo devolve também os documentos. O orçamento padrão é de 16 mil tokens estimados. Acima do limite, reduza o escopo mantendo os controles obrigatórios.
 
 ## Início rápido
 
@@ -14,6 +72,38 @@ python scripts/project.py status
 ```
 
 Use `--backend`, `--frontend` e `--llm-native` conforme necessário. Para atualizar um projeto existente, execute na raiz do framework `python scripts/my_sdd.py update ../meu-projeto --planning`. Sem a opção, um novo projeto recebe o núcleo tradicional. Para testar este repositório, execute `python scripts/validate_repo.py`, `python -m unittest discover -s tests` e `python scripts/mutation_check.py`.
+
+### Instalação por tecnologia
+
+Na raiz do framework, para adicionar componentes a uma instalação existente, use o comando abaixo.
+
+```sh
+python scripts/my_sdd.py update ../meu-projeto --backend --stack node-express --stack postgresql --stack redis
+```
+
+Os [seis packs de tecnologia](packs/stacks/README.md) são opcionais. A atualização mantém os packs anteriores. Antes de migrar, revise conflitos e faça um commit ou backup. O instalador preserva Specs do produto e administra seus índices gerados. Mantenha `.agents/.harness-state/` e `.agents/.my-sdd-backups/` fora do Git.
+
+## Como uma entrega avança
+
+```mermaid
+stateDiagram-v2
+    [*] --> not_started
+    not_started --> in_progress: iniciar com escopo e aprovação quando exigida
+    in_progress --> implemented: código e testes disponíveis
+    implemented --> verified: aceite e verificações passaram
+    implemented --> in_progress: revisar escopo
+    in_progress --> blocked: impedimento registrado
+    blocked --> in_progress: retomada
+    verified --> in_progress: reabrir
+```
+
+O diagrama mostra o caminho principal. Há também adiamento e cancelamento nas [transições permitidas](.agents/harness/WORKFLOWS.yaml). Se um teste falhar, o estado fica em `implemented`. O agente corrige o problema e repete a verificação. Os recibos históricos são auditáveis. A CI testa a versão de código em uso.
+
+## Segurança durante a entrega
+
+A Skill [security](.agents/skills/security/SKILL.md) reúne 15 referências. O risco é cumulativo. O tipo explícito de tarefa preserva controles identificados na descrição, na Spec do requisito e na configuração do produto. A classificação por termos pode errar. Registre controles obrigatórios em `security.requirements` e confira o manifesto antes da transição.
+
+Para trabalho sensível, registre a aprovação real, configure testes do produto e forneça o relatório por requisito. Falta de controle, falha, exceção vencida ou ferramenta ausente impedem a conclusão. Consulte o [exemplo de relatório e integração com scanners](.agents/harness/README.md#revisao-de-seguranca). As permissões de Git e da CI continuam sob responsabilidade da equipe.
 
 ## Planejamento opcional
 
@@ -50,10 +140,10 @@ Execute `python scripts/update_roadmap.py` e confira `python scripts/project.py 
 
 ## Como executar uma entrega
 
-Na raiz do projeto, revise os comandos de teste em `.agents/specs/HARNESS.json`. Vincule um aceite específico a cada requisito. Substitua DEMO e REQ-001 pelos identificadores da tarefa liberada. O último comando executa programas do projeto, portanto revise-os antes de declarar confiança.
+Na raiz do projeto, revise os comandos de teste em `.agents/specs/HARNESS.json`. Vincule um aceite específico a cada requisito. O exemplo pressupõe um requisito sem risco adicional. Substitua DEMO e REQ-001 pelos identificadores da tarefa liberada. O último comando executa programas do projeto, portanto revise-os antes de declarar confiança.
 
 ```sh
-python .agents/harness/harness.py context --feature DEMO --kind new_feature --emit
+python .agents/harness/harness.py context --feature DEMO --requirement REQ-001 --kind new_feature --emit
 python .agents/harness/harness.py transition DEMO REQ-001 in_progress --kind new_feature
 # Escreva o teste que falha, implemente e valide.
 python .agents/harness/harness.py transition DEMO REQ-001 implemented

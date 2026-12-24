@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 · 2026-12-24
+
+- Combined context, security and stack milestones in one release. No intermediate tags required.
+- Added phase and requirement selection, Skill dependencies, on-demand indexes and content reuse.
+- Sensitive workflows now require approval, scoped reports and executed checks. Review existing in-flight security work before verification. Historical v1 receipts remain readable.
+- Added six optional stacks, security check configurations and a reproducible context comparison.
+- New generated index paths are reserved. Resolve conflicts with project-owned names before upgrading. Existing project settings and installed packs are preserved.
+
 ## 0.3.0 · 2026-12-23
 
 Planejamento opcional com --planning, modelos de requisitos, painel automático, validação de vínculos, consultas de sprint e testes de regressão. A instalação sem planejamento conserva as specs vazias em projetos novos.

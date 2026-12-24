@@ -1,5 +1,7 @@
 # Guia de engenharia do my-SDD
 
+> Na versão 0.6.0, consulte o [guia do Harness](../.agents/harness/README.md) para as fases, os índices e as verificações condicionais. Veja os [packs por tecnologia](../packs/stacks/README.md) e o [benchmark reproduzível](../README.md#economia-de-contexto).
+
 ## Por que usar
 
 Ao iniciar um projeto tradicionalmente, várias decisões precisam ser relembradas ou reexplicadas ao agente:

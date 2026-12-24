@@ -31,6 +31,8 @@ Before non-trivial work:
 4. Load only those Skills.
 5. Load a Skill's references only when the task requires them.
 
+Start at .agents/INDEX.md if present. Inspect the manifest before emitting content. Select --phase and --requirement for scoped work. Reuse --known only for a confirmed document still in context. Keep constraints shared across requirements outside sibling sections. Include relevant code and project decisions separately. Refresh generated indexes with the index command after changes.
+
 When the Development Harness is installed, prefer `python .agents/harness/harness.py context --kind <task-type> [--feature <ID>] --emit` for a bounded, versioned context selection. Add relevant project-wide Specs, Skills and references explicitly; do not treat an incomplete selection as sufficient. Consult `.agents/harness/README.md` only when using it. For LLM-native features select the optional pack Skills when installed.
 
 Do not recursively read the entire `.agents/` tree. Do not load all Skills "just in case".
@@ -140,6 +142,8 @@ After meaningful implementation work, reconcile the relevant Spec, tasks, state,
 ## 11. Security and destructive operations
 
 Use `security` for authentication, authorization, sensitive data, trust boundaries, secrets, cryptography, dependency risk, or externally exposed attack surfaces.
+
+Risk is independent of task kind. Pass the same task and controls at context selection and transition. Record mandatory controls per requirement in HARNESS.json before starting. Inspect any unclassified trust boundaries manually. Get actual approval before declaring --approved. Bind each applicable control to an executed security check in the feature report. Never infer human approval from a passing test or mark an exception without authorization.
 
 For destructive or irreversible operations:
 

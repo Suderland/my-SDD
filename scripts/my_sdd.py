@@ -13,6 +13,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 VERSION = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 LOCK = ".my-sdd.json"
+STACKS = ("node-express", "postgresql", "redis", "supabase", "wasp", "python-fastapi")
 PACKS = ("backend", "frontend", "llm_native")
 
 
@@ -29,6 +30,12 @@ def managed_files(packs):
     files = {"AGENTS.md": REPO / "AGENTS.md"}
     for name in ("skills", "harness"):
         files.update(collect(REPO / ".agents" / name, f".agents/{name}"))
+    for rel in (".agents/skills/INDEX.md", ".agents/skills/registry.json"):
+        files.pop(rel, None)
+    for stack in packs.get("stacks", []):
+        if stack not in STACKS:
+            raise SystemExit("Unknown stack")
+        files.update(collect(REPO / "packs/stacks" / stack / "skills", ".agents/skills"))
     for pack in PACKS:
         if packs.get(pack):
             files.update(collect(REPO / "packs" / pack.replace("_", "-") / "skills", ".agents/skills"))
@@ -45,13 +52,14 @@ def safe_target(root, relative):
     return path
 
 
-def install(target: Path, backend=False, frontend=False, update=False, llm_native=False, force=False, planning=False):
+def install(target: Path, backend=False, frontend=False, update=False, llm_native=False, force=False, planning=False, stacks=()):
     target = target.resolve()
     target.mkdir(parents=True, exist_ok=True)
     lock_path = safe_target(target, LOCK)
     old = read_lock(target) if update else {}
     desired = {"backend": backend, "frontend": frontend, "llm_native": llm_native}
     packs = {key: bool(old.get("packs", {}).get(key) or desired[key]) for key in PACKS}
+    packs["stacks"] = sorted(set(stacks) | set(old.get("packs", {}).get("stacks", [])))
     seeds = {}
     if planning or old.get("packs", {}).get("planning"):
         packs["planning"] = True
@@ -114,6 +122,13 @@ def install(target: Path, backend=False, frontend=False, update=False, llm_nativ
             print("Map existing IDs in .agents/specs/roadmap.json and run python scripts/update_roadmap.py")
     print(f"{'Updated' if update else 'Initialized'} my-SDD {VERSION} in {target}")
     print(f"Packs: {packs}")
+    sys.path.insert(0, str(REPO / ".agents/harness"))
+    from catalog import generate
+    from common import HarnessError
+    try:
+        generate(target)
+    except HarnessError as exc:
+        raise SystemExit(f"Installed files. Resolve index conflict and run harness.py index: {exc}")
     print(f"Preserved project Specs: {target / '.agents/specs'}")
     if backup_dir:
         print(f"Preserved replaced local/legacy files: {backup_dir}")
@@ -132,6 +147,7 @@ def main():
     for name in ("init", "update"):
         p = sub.add_parser(name)
         p.add_argument("target")
+        p.add_argument("--stack", action="append", choices=STACKS, default=[])
         p.add_argument("--backend", action="store_true")
         p.add_argument("--frontend", action="store_true")
         p.add_argument("--llm-native", action="store_true")
@@ -142,7 +158,7 @@ def main():
     args = ap.parse_args()
     target = Path(args.target)
     if args.cmd in {"init", "update"}:
-        install(target, args.backend, args.frontend, args.cmd == "update", args.llm_native, args.force, args.planning)
+        install(target, args.backend, args.frontend, args.cmd == "update", args.llm_native, args.force, args.planning, args.stack)
     else:
         lock = read_lock(target)
         print(json.dumps(lock, indent=2))

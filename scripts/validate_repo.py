@@ -25,7 +25,7 @@ def frontmatter(text):
 
 def main():
     errors=[]
-    skills=list(ROOT.glob('.agents/skills/*/SKILL.md'))+list(ROOT.glob('packs/*/skills/*/SKILL.md'))+list(ROOT.glob('maintainer/skills/*/SKILL.md'))
+    skills=list(ROOT.glob('.agents/skills/*/SKILL.md'))+list(ROOT.glob('packs/*/skills/*/SKILL.md'))+list(ROOT.glob('maintainer/skills/*/SKILL.md'))+list(ROOT.glob('packs/stacks/*/skills/*/SKILL.md'))
     names=set()
     for p in skills:
         text=p.read_text(encoding='utf-8')
@@ -61,6 +61,13 @@ def main():
         for rel in paths:
             if not (ROOT / rel).is_file(): errors.append(f"MANIFEST missing {rel}")
     except Exception as exc: errors.append(f"MANIFEST invalid: {exc}")
+    sys.path.insert(0, str(ROOT / ".agents/harness"))
+    from catalog import generate
+    from common import HarnessError
+    try:
+        generate(ROOT, check=True)
+    except HarnessError as exc:
+        errors.append(str(exc))
     if errors:
         print('\n'.join('ERROR: '+e for e in errors), file=sys.stderr)
         return 1

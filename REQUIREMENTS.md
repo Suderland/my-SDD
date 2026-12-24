@@ -1,6 +1,6 @@
 # my-SDD | Requisitos do framework
 
-Versão 0.3.0 · [Acompanhamento](ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md)
+Versão 0.6.0 · [Acompanhamento](ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md)
 
 **Objetivo.** Um mantenedor instala práticas de engenharia reutilizáveis. Um agente carrega o contexto necessário, executa uma tarefa e entrega evidência verificável. Um revisor consegue identificar a regra, a implementação a validar e o teste responsável pelo aceite. As regras de negócio pertencem a cada projeto.
 
@@ -33,6 +33,18 @@ O mantenedor aprova alterações de escopo, configura comandos confiáveis e def
 ### RF-SDD-06
 
 **Planejamento e progresso** · REQ-PLAN-001. Instalar com `--planning`, preservar documentos próprios, mapear cada referência para um requisito técnico e uma sprint, consultar dependências e gerar um painel determinístico. Um projeto sem a opção mantém o fluxo anterior. Ciclos, prioridades desconhecidas, itens sem vínculo e relatórios desatualizados falham na auditoria. Somente recibos válidos dão crédito de execução. [Especificação](.agents/specs/features/MYSDD-003/SPEC.md) · [Testes](tests/test_planning.py).
+
+### RF-SDD-07
+
+**Contexto progressivo** · REQ-CTX-001. Gerar índices de Skills e Specs, limitar a fase e o requisito, deduplicar conteúdo por hash e medir economia sem omitir restrições. Risco sobrevive à classificação ambígua.
+
+### RF-SDD-08
+
+**Revisão por risco** · REQ-SEC-001. Exigir declaração de aprovação, relatório por controle, limites de exceção e testes de segurança executados para riscos aplicáveis. Recusar evidência ausente ou vencida.
+
+### RF-SDD-09
+
+**Stacks e ferramentas** · REQ-PACK-001. Instalar seis packs opcionais, preservar configurações em update e executar verificações externas registradas. Documentar o fluxo com diagramas e medições.
 
 ## UML de domínio
 

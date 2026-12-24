@@ -9,6 +9,8 @@ import uuid
 from common import HarnessError, canonical, digest, now, operation_lock, read_json, valid_id, write_json
 from context_loader import select
 from telemetry import emit
+from review import review, verify_binding
+from catalog import generate
 from validator import check_receipt, feature_state, gate_tools, snapshot, transition_allowed
 
 
@@ -50,12 +52,15 @@ def regenerate_index(root):
         result = subprocess.run([sys.executable, str(script), str(root)], cwd=root,
                                 timeout=30, check=False, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL)
-        return result.returncode == 0
+        if result.returncode:
+            raise HarnessError("Cannot refresh feature index")
+        generate(root)
+        return True
     except (OSError, subprocess.TimeoutExpired):
-        return False
+        raise HarnessError("Could not run index generator")
 
 
-def advance(root, config, feature, requirement, new, *, kind=None, task="", approved=False, reason=None, skills=(), specs=(), references=()):
+def advance(root, config, feature, requirement, new, *, kind=None, task="", approved=False, reason=None, skills=(), specs=(), references=(), control=()):
     if new == "verified":
         raise HarnessError("Use verify; direct verified transitions are forbidden")
     with operation_lock(root):
@@ -70,10 +75,11 @@ def advance(root, config, feature, requirement, new, *, kind=None, task="", appr
             raise HarnessError("Side-state transitions need --reason")
         if new == "in_progress":
             manifest, _, _ = select(root, config, kind=kind, task=task, feature=feature,
-                                    skills=skills, specs=specs, references=references)
-            if manifest["kind"] in config["policies"]["approval_kinds"] and not approved:
+                                    skills=skills, specs=specs, references=references,
+                                    control=control, requirement=requirement)
+            if (manifest["controls"] or manifest["kind"] in config["policies"]["approval_kinds"]) and not approved:
                 raise HarnessError("Risky workflow requires explicit --approved")
-            info["workflow"] = {"kind": manifest["kind"], "context_id": manifest["id"], "approval_declared": approved}
+            info["workflow"] = {"scoped_risk": True, "controls": manifest["controls"], "kind": manifest["kind"], "context_id": manifest["id"], "approval_declared": approved}
             info["evidence"] = []
         elif new == "implemented" and not info.get("workflow"):
             raise HarnessError("Start the requirement through the harness before implementation")
@@ -101,12 +107,19 @@ def verify(root, config, feature, requirement, *, trusted=False):
         if workflow.get("kind") in config["policies"]["approval_kinds"] and workflow.get("approval_declared") is not True:
             raise HarnessError("Required approval declaration missing")
         selected, required, waived, acceptance = gate_tools(config, state, requirement)
+        security = review(folder, requirement, workflow, config)
+        if security:
+            if "security" in waived:
+                raise HarnessError("Cannot waive the security gate")
+            required = sorted(set(required) | {"security"})
+            selected = sorted(set(selected) | set(security["tools"]))
+        generate(root)  # Include new review files in the index before taking the snapshot.
         state_hash = digest(state_path.read_bytes())
         before = snapshot(root, config)
         checks = [run_tool(root, config, name, trusted=True) for name in selected]
         after = snapshot(root, config)
         passed = all(c["status"] == "passed" for c in checks) and before == after and state_hash == digest(state_path.read_bytes())
-        receipt = {"version": 1, "id": uuid.uuid4().hex, "feature": feature, "requirement": requirement,
+        receipt = {"version": 2, "security": security, "id": uuid.uuid4().hex, "feature": feature, "requirement": requirement,
                    "timestamp": now(), "passed": passed, "snapshot_before": before, "snapshot_after": after,
                    "state_unchanged": state_hash == digest(state_path.read_bytes()),
                    "context_id": workflow.get("context_id"), "policy_sha256": digest(canonical(config)),
@@ -154,6 +167,7 @@ def audit(root, config, *, strict=False, fresh=False):
                         continue
                     for ref in refs:
                         receipt = check_receipt(folder, ref, rid)
+                        verify_binding(folder, rid, info, receipt, config)
                         if receipt.get("snapshot_before") != receipt.get("snapshot_after") or receipt.get("state_unchanged") is not True:
                             raise HarnessError("Receipt shows source/state drift")
                         if current and receipt.get("snapshot_after") != current:

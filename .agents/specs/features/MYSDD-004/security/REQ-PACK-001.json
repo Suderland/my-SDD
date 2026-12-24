@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-PACK-001",
+  "controls": {
+    "supply-chain": {
+      "status": "PASS",
+      "tool": "pack_guard"
+    }
+  }
+}

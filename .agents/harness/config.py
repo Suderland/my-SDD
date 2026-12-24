@@ -33,7 +33,7 @@ def load(root):
     tools = read_json(HERE / "TOOLS.yaml")
     override_path = within(root, ".agents/specs/HARNESS.json", must_exist=False)
     override = read_json(override_path) if override_path.exists() else {}
-    if set(override) - {"context", "tools", "acceptance", "source_paths", "additional_required_categories"}:
+    if set(override) - {"security", "context", "tools", "acceptance", "source_paths", "additional_required_categories"}:
         raise HarnessError("Unknown HARNESS.json configuration field")
     custom = object_value(override.get("context", {}), "context")
     if set(custom) - {"budget_tokens", "routing"}:
@@ -72,4 +72,12 @@ def load(root):
     strings(tools["source_paths"], "source_paths", nonempty=True)
     for value in tools["source_paths"]:
         within(root, value)
-    return {"context": context, "policies": policies, "workflows": workflows, **tools}
+    from risk import controls
+    security = object_value(override.get("security", {}), "security")
+    if set(security) - {"requirements", "exceptions"}:
+        raise HarnessError("Unknown security option")
+    for key in ("requirements", "exceptions"):
+        for rid, group in object_value(security.setdefault(key, {}), key).items():
+            valid_id(rid)
+            controls(extra=strings(group, key, nonempty=True))
+    return {"security": security, "context": context, "policies": policies, "workflows": workflows, **tools}

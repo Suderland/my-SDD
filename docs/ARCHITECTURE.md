@@ -36,7 +36,7 @@ A product may be conventional or LLM-native. The LLM-native pack supplies archit
 - **Backend pack**: backend development, API, database and observability.
 - **Frontend pack**: frontend architecture and accessibility.
 - **LLM-native pack**: eight architectural dimensions plus evaluation and explicit adaptive execution.
-- **Stack packs**: technology-specific implementation guidance; intentionally sparse in v0.1.
+- **Stack packs**: optional guidance for six technology stacks.
 - **Maintainer pack**: Skill authoring/evaluation and release workflow for the my-SDD repository itself; not installed in normal projects.
 
 ## Precedence
@@ -49,4 +49,10 @@ The primary optimization target is decision quality per token loaded. Skills sho
 
 ## Update boundary
 
-`my_sdd.py update` may update framework-owned `AGENTS.md` and installed Skills and Harness defaults. Checksum-managed local changes are protected and legacy replacements backed up. It must never modify `.agents/specs/`.
+`my_sdd.py update` may update framework-owned `AGENTS.md` and installed Skills and Harness defaults. Checksum-managed local changes are protected and legacy replacements backed up. Project-owned Specs must be preserved.
+
+## Context, risk and evidence in 0.6
+
+The catalog reads one-line Skill metadata, validates dependencies and generates navigation artifacts. The selector applies the primary route, phase and requirement scope independently of risk. A project can require controls even without matching words. Security reports bind a review to executable checks. Verification compares snapshots before and after the commands. Audit revalidates report integrity and exception expiry. Older receipts retain their historical scope.
+
+See [the architecture diagrams](../README.md#arquitetura) and [operating instructions](../.agents/harness/README.md). The installer preserves project-authored Specs. It may refresh generated catalogs and seed absent planning files on opt-in.

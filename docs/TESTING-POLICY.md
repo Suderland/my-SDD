@@ -25,3 +25,7 @@ Prefer changed-code or affected-module mutation runs during pull requests and br
 ## Coverage
 
 Coverage is diagnostic evidence, not the definition of correctness. Numeric thresholds belong to project-specific Specs/CI policy, not the universal Skill.
+
+## Security reviews
+
+Requirement-specific controls add executed security checks to the baseline. A category waiver cannot replace a scoped review. Verify allowed and denied behavior. Missing tools, unresolved controls and expired exceptions block the gate. See [review workflow](../.agents/harness/README.md#revisao-de-seguranca).

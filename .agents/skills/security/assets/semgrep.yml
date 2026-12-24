@@ -1,0 +1,13 @@
+rules:
+  - id: mysdd-review-python-shell
+    languages: [python]
+    severity: ERROR
+    message: Use a reviewed argv list instead of enabling shell interpretation.
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+  - id: mysdd-review-js-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Avoid dynamic code evaluation.
+    pattern: eval(...)

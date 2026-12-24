@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "security": {
+    "controls": [
+      "supply-chain"
+    ],
+    "report_sha256": "6d46725977370809bffb8b7c2f552b26575f8443e9b999587a469f15ac70232b",
+    "tools": [
+      "pack_guard"
+    ]
+  },
+  "id": "d666c2d896f843999a10ea65aaa42d8e",
+  "feature": "MYSDD-004",
+  "requirement": "REQ-PACK-001",
+  "timestamp": "2026-12-24T15:05:21.250896+00:00",
+  "passed": true,
+  "snapshot_before": {
+    "sha256": "51fa2524bec7afccb200b785f254a5a676ee183496d6a5f988af10e2e34ab3cb",
+    "files": 146,
+    "bytes": 285847
+  },
+  "snapshot_after": {
+    "sha256": "51fa2524bec7afccb200b785f254a5a676ee183496d6a5f988af10e2e34ab3cb",
+    "files": 146,
+    "bytes": 285847
+  },
+  "state_unchanged": true,
+  "context_id": "3902a04ab8427bf2954892f6026a9dbd21cc1f1897c8cd2d6cf0a9a0e73f97fc",
+  "policy_sha256": "c469ccf6909943791450b668926949bbe49305525a7edf3476125c312ff0ddf9",
+  "required_categories": [
+    "e2e",
+    "mutation",
+    "security",
+    "unit"
+  ],
+  "waivers": {},
+  "acceptance_tools": [
+    "PackTests",
+    "structure"
+  ],
+  "checks": [
+    {
+      "tool": "PackTests",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 665
+    },
+    {
+      "tool": "e2e",
+      "category": "e2e",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 465
+    },
+    {
+      "tool": "mutation",
+      "category": "mutation",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 4739
+    },
+    {
+      "tool": "pack_guard",
+      "category": "security",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 667
+    },
+    {
+      "tool": "structure",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 36
+    },
+    {
+      "tool": "unit",
+      "category": "unit",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 64
+    }
+  ],
+  "receipt_sha256": "9d34194ce260b1a94b53c915dbbb7c4d864199cb826860ec46ad000fd5b782a5"
+}

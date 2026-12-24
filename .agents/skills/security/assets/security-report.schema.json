@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "requirement",
+    "controls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requirement": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+    },
+    "controls": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "enum": [
+          "authentication",
+          "authorization",
+          "session-management",
+          "data-protection",
+          "database-security",
+          "input-validation",
+          "api-security",
+          "file-upload",
+          "rate-limiting",
+          "supply-chain",
+          "security-headers",
+          "logging-monitoring",
+          "payment-security",
+          "deployment-security",
+          "threat-modeling"
+        ]
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "PASS"
+              },
+              "tool": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+              }
+            },
+            "required": [
+              "status",
+              "tool"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "FAIL"
+              },
+              "tool": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+              }
+            },
+            "required": [
+              "status",
+              "tool"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "NOT_VERIFIED"
+              },
+              "tool": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+              }
+            },
+            "required": [
+              "status",
+              "tool"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "NOT_APPLICABLE"
+              },
+              "tool": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "approved_by": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "status",
+              "tool",
+              "reason",
+              "approved_by"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "RISK_ACCEPTED"
+              },
+              "tool": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "approved_by": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "expires": {
+                "type": "string",
+                "pattern": "\\S",
+                "format": "date"
+              }
+            },
+            "required": [
+              "status",
+              "tool",
+              "reason",
+              "approved_by",
+              "expires"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}

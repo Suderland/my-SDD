@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import math
+import json
+import re
+from risk import controls, declared, normalized
+from catalog import expand, skills as inventory
 from pathlib import Path
 
 from common import HarnessError, canonical, digest, read_json, state_dir, valid_id, within, write_json
@@ -9,20 +13,56 @@ from telemetry import emit
 
 
 def classify(task):
-    text = task.lower()
+    text = normalized(task)
     signals = {
-        "security_change": ("security", "auth", "permission", "segurança", "autorização"),
+        "security_change": ("security", "auth", "permission", "seguranca", "autorizacao", "autenticacao"),
         "bugfix": ("bug", "fix", "erro", "corrigir", "defeito"),
         "refactoring": ("refactor", "refator"),
-        "llm_native": ("llm", "rag", "agentic", "agêntico"),
+        "llm_native": ("llm", "rag", "agentic", "agentico"),
         "new_feature": ("feature", "implement", "adicionar", "criar", "nova"),
-        "documentation": ("documentation", "docs", "documentação"),
+        "documentation": ("documentation", "docs", "documentacao"),
     }
     found = [kind for kind, words in signals.items() if any(word in text for word in words)]
-    return found[0] if len(found) == 1 else "general"
+    return next((k for k in found if k != "security_change"), found[0] if found else "general")
 
 
-def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(), references=(), budget=None):
+PHASES = {
+    "discovery": ([], []),
+    "requirements": (["SPEC.md"], ["requirements-discovery", "spec-lifecycle"]),
+    "planning": (["SPEC.md", "PLAN.md"], ["architecture", "software-design", "spec-lifecycle"]),
+    "implementation": (["SPEC.md", "TASKS.md", "STATE.json"], ["testing", "debugging", "software-design", "code-quality"]),
+    "verification": (["SPEC.md", "TASKS.md", "STATE.json"], ["testing", "verification"]),
+    "full": (["SPEC.md", "PLAN.md", "TASKS.md", "STATE.json"], []),
+}
+
+
+def excerpt(rel, content, rid, ids):
+    if rel.endswith("/STATE.json"):
+        state = json.loads(content)
+        state["requirements"] = {rid: state["requirements"][rid]}
+        return json.dumps(state, ensure_ascii=False)
+    # Only prune explicitly delimited sibling requirements. Keep common text.
+    if re.search(r"^ *(?:```|~~~)", content, re.M):
+        return content
+    parts = re.split(r"(?=^#{1,2} )", content, flags=re.M)
+    if not any(p.split("\n")[0].strip() == "## " + rid for p in parts):
+        return content
+    return "".join(p for p in parts if p.split("\n")[0].strip() not in {"## " + k for k in ids if k != rid})
+
+
+
+def scoped_controls(folder, requirement, ids, risks):
+    spec_path = within(folder, "SPEC.md")
+    if spec_path.stat().st_size > 8_000_000:
+        raise HarnessError("Split large SPEC.md before classification")
+    scope = excerpt("SPEC.md", spec_path.read_text(encoding="utf8"), requirement, ids)
+    # Technical identifiers such as REQ-AUTH-001 are not task descriptions.
+    scope = re.sub(r"[A-Za-z0-9_-]+", lambda match: " " if match[0] in ids else match[0], scope)
+    return controls(scope, risks)
+
+
+def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(), references=(), budget=None,
+           phase="full", requirement=None, control=(), known=()):
     settings = config["context"]
     kind = kind or classify(task)
     if kind not in settings["routing"]:
@@ -30,25 +70,53 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
     limit = settings["budget_tokens"] if budget is None else budget
     if type(limit) is not int or limit <= 0 or limit > settings["budget_tokens"]:
         raise HarnessError("Context budget must be positive and within project maximum")
+    docs, phase_skills = PHASES[phase]
+    risks = controls(task, [*control, *declared(root, feature, requirement, config)],
+                     kind == "security_change" or "security" in [*settings["routing"][kind], *skills])
     paths = ["AGENTS.md"]
+    if phase == "discovery" and (root / ".agents/INDEX.md").exists():
+        paths.append(".agents/INDEX.md")
     index = within(root, ".agents/specs/INDEX.md", must_exist=False)
     if index.exists():
         paths.append(".agents/specs/INDEX.md")
+    if requirement and (root / ".agents/specs/roadmap.json").exists():
+        paths.append("REQUIREMENTS.md")
     if feature:
         fid = valid_id(feature)
         prefix = f".agents/specs/features/{fid}"
-        for name in ("SPEC.md", "PLAN.md", "TASKS.md", "STATE.json"):
+        if requirement:
+            ids = read_json(within(root, f"{prefix}/STATE.json"))["requirements"]
+            risks = scoped_controls(within(root, prefix), requirement, ids, risks)
+        for name in docs:
             rel = f"{prefix}/{name}"
             if within(root, rel, must_exist=False).exists():
                 paths.append(rel)
-        if f"{prefix}/SPEC.md" not in paths:
+        if not within(root, f"{prefix}/SPEC.md").is_file():
             raise HarnessError(f"No feature SPEC.md for {fid}")
     for spec in specs:
         path = Path(spec)
         if path.is_absolute() or ".." in path.parts or path.suffix.lower() not in {".md", ".json", ".yaml"}:
             raise HarnessError("Explicit Specs must be relative document paths inside .agents/specs")
         paths.append(f".agents/specs/{path.as_posix()}")
-    selected = list(dict.fromkeys([*settings["routing"][kind], *skills]))
+    route = settings["routing"][kind]
+    if phase != "full":
+        core = {"requirements-discovery", "spec-lifecycle", "architecture", "testing", "verification",
+                "debugging", "software-design", "code-quality"}
+        route = [k for k in route if k in phase_skills or (phase != "discovery" and k not in core)]
+    requested = [*route, *skills]
+    entries = inventory(root)
+    expanded = expand(entries, requested)
+    for stack in expanded:
+        if stack.endswith("-security"):
+            risks = controls(stack.removesuffix("-security"), risks)
+    if "security" in expanded and not risks:
+        risks = controls(sensitive=True)
+    if risks:
+        if (root / ".agents/specs/SECURITY.md").exists():
+            paths.append(".agents/specs/SECURITY.md")
+        requested.append("security")
+        references = [*references, *(f"security:references/{key}.md" for key in risks)]
+    selected = expand(entries, requested)
     for skill in selected:
         paths.append(f".agents/skills/{valid_id(skill)}/SKILL.md")
     for ref in references:
@@ -58,26 +126,48 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
             raise HarnessError("References must use selected-skill:references/file.md (or assets/...)")
         paths.append(f".agents/skills/{skill}/{path.as_posix()}")
     documents, contents = [], []
+    if any(not re.fullmatch("[a-f0-9]{64}", h) for h in known):
+        raise HarnessError("Expected confirmed SHA-256 hashes")
+    seen = set(known)
     total = 0
     for rel in dict.fromkeys(paths):
         path = within(root, rel)
         if not path.is_file():
             raise HarnessError(f"Expected context file: {rel}")
         # Refuse huge files before loading; budget is an estimate, not a tokenizer.
-        if path.stat().st_size > limit * settings["bytes_per_token_estimate"]:
+        if path.stat().st_size > (8_000_000 if requirement or known else limit * settings["bytes_per_token_estimate"]):
             raise HarnessError(f"Context budget exceeded by {rel}; narrow scope or adjust budget")
         raw = path.read_bytes()
         try:
             content = raw.decode("utf-8")
         except UnicodeError as exc:
             raise HarnessError(f"Context file is not UTF-8: {rel}") from exc
+        if rel == "REQUIREMENTS.md":
+            plan = read_json(within(root, ".agents/specs/roadmap.json"))
+            refs = [valid_id(row["ref"]) for row in plan["items"] if row["id"] == requirement]
+            chunks = re.split(r"^### ([A-Za-z0-9_-]+)[ \t]*$", content, flags=re.M)
+            if len(refs) != 1 or chunks[1::2].count(refs[0]) != 1:
+                raise HarnessError("Missing or ambiguous requirement link")
+            section = chunks[2::2][chunks[1::2].index(refs[0])]
+            if requirement not in re.findall(r"[A-Za-z0-9_-]+", section):
+                raise HarnessError("Requirement link mismatch")
+            content = "### " + refs[0] + section
+            raw = content.encode()
+        if requirement and rel.startswith(prefix + "/") and rel.rsplit("/", 1)[1] in docs:
+            content = excerpt(rel, content, requirement, ids)
+            raw = content.encode()
+        sha = digest(raw)
+        if sha in seen:
+            documents.append({"path": rel, "sha256": sha, "estimated_tokens": 0, "reused": True})
+            continue
+        seen.add(sha)
         tokens = math.ceil((len(raw) + len(rel.encode()) + 32) / settings["bytes_per_token_estimate"])
         total += tokens
         documents.append({"path": rel, "sha256": digest(raw), "estimated_tokens": tokens})
         contents.append({"path": rel, "content": content})
     if total > limit:
         raise HarnessError(f"Context estimate {total} exceeds budget {limit}; narrow scope or adjust budget")
-    manifest = {"kind": kind, "feature": feature, "skills": selected, "documents": documents,
+    manifest = {"phase": phase, "requirement": requirement, "controls": risks, "kind": kind, "feature": feature, "skills": selected, "documents": documents,
                 "budget_tokens": limit, "estimated_tokens": total, "token_estimate": "UTF-8 bytes/3 approximate"}
     manifest["id"] = digest(canonical(manifest))
     cache = within(root, f'.agents/.harness-state/context-cache/{manifest["id"]}.json', must_exist=False)

@@ -1,0 +1,74 @@
+{
+  "generator": "my-SDD index",
+  "entries": {
+    "HARNESS.json": {
+      "path": "HARNESS.json"
+    },
+    "SECURITY.md": {
+      "path": "SECURITY.md"
+    },
+    "features/MYSDD-002/PLAN.md": {
+      "path": "features/MYSDD-002/PLAN.md"
+    },
+    "features/MYSDD-002/SPEC.md": {
+      "path": "features/MYSDD-002/SPEC.md"
+    },
+    "features/MYSDD-002/STATE.json": {
+      "path": "features/MYSDD-002/STATE.json",
+      "requirements": [
+        "REQ-HARNESS-001",
+        "REQ-HARNESS-002",
+        "REQ-HARNESS-003",
+        "REQ-HARNESS-004",
+        "REQ-HARNESS-005"
+      ]
+    },
+    "features/MYSDD-002/TASKS.md": {
+      "path": "features/MYSDD-002/TASKS.md"
+    },
+    "features/MYSDD-003/PLAN.md": {
+      "path": "features/MYSDD-003/PLAN.md"
+    },
+    "features/MYSDD-003/SPEC.md": {
+      "path": "features/MYSDD-003/SPEC.md"
+    },
+    "features/MYSDD-003/STATE.json": {
+      "path": "features/MYSDD-003/STATE.json",
+      "requirements": [
+        "REQ-PLAN-001"
+      ]
+    },
+    "features/MYSDD-003/TASKS.md": {
+      "path": "features/MYSDD-003/TASKS.md"
+    },
+    "features/MYSDD-004/PLAN.md": {
+      "path": "features/MYSDD-004/PLAN.md"
+    },
+    "features/MYSDD-004/SPEC.md": {
+      "path": "features/MYSDD-004/SPEC.md"
+    },
+    "features/MYSDD-004/STATE.json": {
+      "path": "features/MYSDD-004/STATE.json",
+      "requirements": [
+        "REQ-CTX-001",
+        "REQ-PACK-001",
+        "REQ-SEC-001"
+      ]
+    },
+    "features/MYSDD-004/TASKS.md": {
+      "path": "features/MYSDD-004/TASKS.md"
+    },
+    "features/MYSDD-004/security/REQ-CTX-001.json": {
+      "path": "features/MYSDD-004/security/REQ-CTX-001.json"
+    },
+    "features/MYSDD-004/security/REQ-PACK-001.json": {
+      "path": "features/MYSDD-004/security/REQ-PACK-001.json"
+    },
+    "features/MYSDD-004/security/REQ-SEC-001.json": {
+      "path": "features/MYSDD-004/security/REQ-SEC-001.json"
+    },
+    "roadmap.json": {
+      "path": "roadmap.json"
+    }
+  }
+}

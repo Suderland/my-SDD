@@ -28,3 +28,12 @@ When borrowing implementation material in future revisions, verify the source li
 ## LLM-native architecture
 
 - Maia et al., *LLM-native applications as a paradigm for AI-driven software architecture: Taxonomy, application families, and architecting practices*, The Journal of Systems and Software 245 (2027), 113183, DOI: https://doi.org/10.1016/j.jss.2026.113183. The pack adapts the paper's conceptual dimensions; the separate executable engineering Harness is an original design decision, not a claim made by the paper.
+
+## Security review and optional tooling
+
+- [OWASP ASVS](https://asvs.owasp.org/)
+- [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html)
+- [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
+- [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Semgrep CLI](https://docs.semgrep.dev/cli-reference)
+- [Trivy filesystem](https://trivy.dev/docs/latest/target/filesystem/)

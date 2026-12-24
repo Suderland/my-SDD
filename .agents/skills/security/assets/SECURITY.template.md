@@ -1,0 +1,2 @@
+# Política de segurança do produto
+Defina responsáveis, limites de confiança, fluxos públicos, papéis, isolamento, MFA, regras de sessão e objetivos de restauração. Classifique dados e registre retenção, descarte, rotação, alertas e resposta a incidentes. Indique limites de abuso por operação, política de dependências, controles obrigatórios por requisito no HARNESS.json e procedimento para exceções com prazo e responsável. Não grave credenciais neste arquivo.

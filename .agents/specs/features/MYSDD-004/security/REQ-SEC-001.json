@@ -1,0 +1,13 @@
+{
+  "requirement": "REQ-SEC-001",
+  "controls": {
+    "authorization": {
+      "status": "PASS",
+      "tool": "review_guard"
+    },
+    "threat-modeling": {
+      "status": "PASS",
+      "tool": "review_guard"
+    }
+  }
+}

@@ -12,6 +12,24 @@
       "title": "Planejamento opcional",
       "phase": "Extensões",
       "release": "0.3.0"
+    },
+    {
+      "id": "S03",
+      "title": "Contexto progressivo",
+      "phase": "Evolução integrada",
+      "release": "0.6.0"
+    },
+    {
+      "id": "S04",
+      "title": "Revisão por risco",
+      "phase": "Evolução integrada",
+      "release": "0.6.0"
+    },
+    {
+      "id": "S05",
+      "title": "Stacks e ferramentas",
+      "phase": "Evolução integrada",
+      "release": "0.6.0"
     }
   ],
   "items": [
@@ -70,6 +88,39 @@
       "depends": [
         "REQ-HARNESS-003",
         "REQ-HARNESS-004"
+      ]
+    },
+    {
+      "id": "REQ-CTX-001",
+      "ref": "RF-SDD-07",
+      "title": "Contexto progressivo",
+      "sprint": "S03",
+      "priority": "P0",
+      "points": 5,
+      "depends": [
+        "REQ-PLAN-001"
+      ]
+    },
+    {
+      "id": "REQ-SEC-001",
+      "ref": "RF-SDD-08",
+      "title": "Revisão por risco",
+      "sprint": "S04",
+      "priority": "P0",
+      "points": 5,
+      "depends": [
+        "REQ-CTX-001"
+      ]
+    },
+    {
+      "id": "REQ-PACK-001",
+      "ref": "RF-SDD-09",
+      "title": "Stacks e ferramentas",
+      "sprint": "S05",
+      "priority": "P0",
+      "points": 5,
+      "depends": [
+        "REQ-SEC-001"
       ]
     }
   ],

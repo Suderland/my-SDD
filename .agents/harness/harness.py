@@ -9,12 +9,14 @@ from pathlib import Path
 
 from common import HarnessError
 from config import load
-from context_loader import select
+from context_loader import select, PHASES
+from catalog import generate
 from orchestrator import advance, audit, run_tool, verify
 
 
 def context_args(parser):
     parser.add_argument("--kind")
+    parser.add_argument("--control", action="append", default=[])
     parser.add_argument("--task", default="", help="Local classification hint; not persisted")
     parser.add_argument("--skill", action="append", default=[])
     parser.add_argument("--spec", action="append", default=[])
@@ -26,7 +28,12 @@ def main(argv=None):
     parser.add_argument("--root", type=Path, default=Path.cwd())
     commands = parser.add_subparsers(dest="command", required=True)
     context = commands.add_parser("context")
+    index = commands.add_parser("index")
+    index.add_argument("--check", action="store_true")
     context_args(context)
+    context.add_argument("--phase", choices=PHASES, default="full")
+    context.add_argument("--requirement")
+    context.add_argument("--known", action="append", default=[])
     context.add_argument("--feature")
     context.add_argument("--budget", type=int)
     context.add_argument("--emit", action="store_true", help="Include selected document content in stdout")
@@ -52,16 +59,19 @@ def main(argv=None):
     try:
         root = args.root.resolve(strict=True)
         config = load(root)
-        if args.command == "context":
+        if args.command == "index":
+            result = generate(root, args.check)
+        elif args.command == "context":
             manifest, documents, hit = select(root, config, kind=args.kind, task=args.task, feature=args.feature,
-                                               specs=args.spec, skills=args.skill, references=args.reference, budget=args.budget)
+                                               specs=args.spec, skills=args.skill, references=args.reference, budget=args.budget,
+                                               control=args.control, phase=args.phase, requirement=args.requirement, known=args.known)
             result = {"manifest": manifest, "cache_hit": hit}
             if args.emit:
                 result["documents"] = documents
         elif args.command == "transition":
             result = advance(root, config, args.feature, args.requirement, args.status, kind=args.kind,
                              task=args.task, approved=args.approved, reason=args.reason, skills=args.skill,
-                             specs=args.spec, references=args.reference)
+                             specs=args.spec, references=args.reference, control=args.control)
         elif args.command == "verify":
             result = verify(root, config, args.feature, args.requirement, trusted=args.trust_project_tools)
         elif args.command == "tool":

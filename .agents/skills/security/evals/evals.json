@@ -1,0 +1,51 @@
+[
+  {
+    "task": "Corrigir erro de autorização",
+    "expected": [
+      "authorization"
+    ]
+  },
+  {
+    "task": "Implementar autenticação",
+    "expected": [
+      "authentication",
+      "rate-limiting",
+      "session-management"
+    ]
+  },
+  {
+    "task": "Criar endpoint de pagamento",
+    "expected": [
+      "api-security",
+      "authorization",
+      "input-validation",
+      "payment-security"
+    ]
+  },
+  {
+    "task": "Atualizar documentação",
+    "expected": []
+  },
+  {
+    "task": "Upload de arquivos",
+    "expected": [
+      "file-upload",
+      "input-validation",
+      "rate-limiting"
+    ]
+  },
+  {
+    "task": "Revisar PostgreSQL",
+    "expected": [
+      "data-protection",
+      "database-security"
+    ]
+  },
+  {
+    "task": "Deploy",
+    "expected": [
+      "deployment-security",
+      "supply-chain"
+    ]
+  }
+]

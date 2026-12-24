@@ -8,6 +8,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTANTS = [
+    ("risk-signal", ".agents/harness/risk.py", "text = normalized(task)", 'text = ""', "test_release.ContextTests.test_mixed"),
+    ("review-expiry", ".agents/harness/review.py", "> datetime.now(timezone.utc).date()", "< datetime.now(timezone.utc).date()", "test_release.ReviewTests.test_expiry"),
+    ("required-report", ".agents/harness/review.py", "sorted(rows) == risks", "True", "test_release.ReviewTests.test_incomplete"),
     ("verified-only", ".agents/harness/planning.py", 'if r["status"] == "verified"]', 'if r["status"] in ("verified","implemented")]', "test_planning.PlanningTests.test_progress"),
     ("dependency", ".agents/harness/planning.py", 'and not r["waiting"]]', ']', "test_planning.PlanningTests.test_dependency"),
     ("budget-guard", ".agents/harness/context_loader.py", "if total > limit:", "if False:", "test_harness.HarnessTests.test_context_hash_cache_budget_and_selection"),

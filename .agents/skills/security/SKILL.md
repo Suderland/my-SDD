@@ -1,37 +1,30 @@
 ---
 name: security
-description: Applies secure software engineering to authentication, authorization, sensitive data, trust boundaries, APIs, dependencies, secrets, cryptography, abuse cases and externally exposed features. Use whenever a change affects security-relevant behavior or threat surface.
+description: Assess trust boundaries and enforce risk-based checks for login, permissions, API, database, uploads, user data, payments, secrets, dependencies and delivery. Use alongside any task type from design through verification.
 ---
-
 
 # Security
 
-Treat security as a design constraint, not a final scan.
+1. Identify assets, actors and trust boundaries before changing code. Read project SECURITY.md if present. Treat frontend validation as UX. Enforce on a trusted boundary, deny by default and fail closed on permission errors.
+2. Inspect the context manifest. Add missing controls explicitly at transition or in HARNESS.json. Review public exceptions and negative tests for unrelated principals, roles and tenants. Use maintained libraries and protocols. Never place secrets in source, test fixtures, Specs or logs.
+3. Load only relevant references below. Map checks to versioned OWASP ASVS requirements when applicable. Keep stack-specific implementation in optional packs.
+4. Before verification bind each control to a registered security check in security/<requirement>.json inside the feature. Use assets/security-report.schema.json and assets/security-review.template.md. PASS needs execution, FAIL and NOT_VERIFIED block. Document exclusions and expiring exceptions under project policy. Never weaken a control to pass CI.
+5. Inspect actual receipts and remaining risks. A declaration alone never proves a test ran. Use assets/threat-model.template.md for changed trust boundaries.
 
-## Workflow
+## Load on demand
 
-1. Identify assets, actors, trust boundaries and externally controlled input.
-2. Identify abuse/failure modes relevant to the change.
-3. Apply least privilege and deny-by-default authorization where appropriate.
-4. Validate and canonicalize untrusted input at boundaries.
-5. Protect sensitive data in transit, at rest and in logs according to project needs.
-6. Use established cryptographic libraries/protocols; do not design custom crypto.
-7. Keep secrets out of source, tests, Specs and logs.
-8. Review dependency and supply-chain impact of new packages.
-9. Add security-focused tests for critical authorization/input cases.
-10. Verify security assumptions before completion.
-
-## High-priority review areas
-
-- authentication/session lifecycle;
-- tenant/object-level authorization;
-- injection and unsafe interpretation;
-- secret/token handling;
-- file/path handling;
-- SSRF/outbound requests;
-- deserialization;
-- sensitive logging;
-- rate/abuse controls when exposed;
-- dependency provenance and update risk.
-
-Do not weaken security controls to make tests or local development easier without an explicit safe alternative.
+- [Autenticação](references/authentication.md)
+- [Autorização](references/authorization.md)
+- [Sessões](references/session-management.md)
+- [Proteção de dados](references/data-protection.md)
+- [Banco de dados](references/database-security.md)
+- [Entradas e saídas](references/input-validation.md)
+- [APIs](references/api-security.md)
+- [Arquivos](references/file-upload.md)
+- [Controle de abuso](references/rate-limiting.md)
+- [Cadeia de fornecimento](references/supply-chain.md)
+- [Navegador](references/security-headers.md)
+- [Monitoramento](references/logging-monitoring.md)
+- [Pagamentos](references/payment-security.md)
+- [Entrega](references/deployment-security.md)
+- [Ameaças](references/threat-modeling.md)

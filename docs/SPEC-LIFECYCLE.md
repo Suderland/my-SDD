@@ -57,3 +57,7 @@ A reconciliation pass checks for:
 ## Executable quality gate
 
 The Development Harness keeps this state shape. Start an explicit workflow, mark implementation, then run the required tests and requirement-specific acceptance checks; a successful gate writes a versioned receipt under feature evidence/ and transitions to verified. The index is regenerated after successful state changes. `audit --strict` rejects legacy evidence; `--fresh` additionally compares historical receipts to current source (use only when appropriate). See the installed Harness README.
+
+## Scoped work
+
+Use exact level-two requirement IDs in SPEC, PLAN and TASKS. Place shared constraints before scoped headings. Pass the requirement, task and controls to context selection. Carry task and controls into the in_progress transition. After changing scope, check the [review policy](../.agents/harness/README.md) and regenerate catalogs with `python .agents/harness/harness.py index`.

@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-CTX-001",
+  "controls": {
+    "input-validation": {
+      "status": "PASS",
+      "tool": "route_guard"
+    }
+  }
+}

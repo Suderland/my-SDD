@@ -1,0 +1,66 @@
+{
+  "feature": "MYSDD-004",
+  "name": "Contexto, segurança e stacks",
+  "stage": "delivery",
+  "requirements": {
+    "REQ-CTX-001": {
+      "status": "verified",
+      "tasks": [
+        "T-3"
+      ],
+      "evidence": [
+        "harness:evidence/33bb3f46b5cc408c8525e3ee3f6e12ce.json"
+      ],
+      "workflow": {
+        "scoped_risk": true,
+        "controls": [
+          "input-validation"
+        ],
+        "kind": "new_feature",
+        "context_id": "13ef7491eefc4575f907c40fc3c53845d373073c8bf9220751d13829cc9b4056",
+        "approval_declared": true
+      },
+      "blocked_by": null
+    },
+    "REQ-SEC-001": {
+      "status": "verified",
+      "tasks": [
+        "T-4"
+      ],
+      "evidence": [
+        "harness:evidence/1e1828c85c014ffe9ce6af841ae1cd0e.json"
+      ],
+      "workflow": {
+        "scoped_risk": true,
+        "controls": [
+          "authorization",
+          "threat-modeling"
+        ],
+        "kind": "new_feature",
+        "context_id": "e0bb825271945e1c0d9fb045c3c0e908588182e7459d7b68bbcd9799400acdd9",
+        "approval_declared": true
+      },
+      "blocked_by": null
+    },
+    "REQ-PACK-001": {
+      "status": "verified",
+      "tasks": [
+        "T-5"
+      ],
+      "evidence": [
+        "harness:evidence/d666c2d896f843999a10ea65aaa42d8e.json"
+      ],
+      "workflow": {
+        "scoped_risk": true,
+        "controls": [
+          "supply-chain"
+        ],
+        "kind": "new_feature",
+        "context_id": "3902a04ab8427bf2954892f6026a9dbd21cc1f1897c8cd2d6cf0a9a0e73f97fc",
+        "approval_declared": true
+      },
+      "blocked_by": null
+    }
+  },
+  "updated_at": "2026-12-24T15:05:21.251407+00:00"
+}

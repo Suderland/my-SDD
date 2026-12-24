@@ -131,6 +131,96 @@
         "test_planning.py"
       ],
       "category": "acceptance"
+    },
+    "ContextTests": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_release.py",
+        "-k",
+        "ContextTests"
+      ],
+      "category": "acceptance"
+    },
+    "ReviewTests": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_release.py",
+        "-k",
+        "ReviewTests"
+      ],
+      "category": "acceptance"
+    },
+    "PackTests": {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_release.py",
+        "-k",
+        "PackTests"
+      ],
+      "category": "acceptance"
+    },
+    "route_guard": {
+      "category": "security",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_release.py",
+        "-k",
+        "ContextTests"
+      ]
+    },
+    "review_guard": {
+      "category": "security",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_release.py",
+        "-k",
+        "ReviewTests"
+      ]
+    },
+    "pack_guard": {
+      "category": "security",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_release.py",
+        "-k",
+        "PackTests"
+      ]
     }
   },
   "acceptance": {
@@ -157,6 +247,18 @@
     "REQ-PLAN-001": [
       "planning_acceptance",
       "structure"
+    ],
+    "REQ-CTX-001": [
+      "ContextTests",
+      "structure"
+    ],
+    "REQ-SEC-001": [
+      "ReviewTests",
+      "structure"
+    ],
+    "REQ-PACK-001": [
+      "PackTests",
+      "structure"
     ]
   },
   "source_paths": [
@@ -172,5 +274,19 @@
     "CHANGELOG.md",
     ".gitignore",
     "REQUIREMENTS.md"
-  ]
+  ],
+  "security": {
+    "requirements": {
+      "REQ-CTX-001": [
+        "input-validation"
+      ],
+      "REQ-SEC-001": [
+        "authorization",
+        "threat-modeling"
+      ],
+      "REQ-PACK-001": [
+        "supply-chain"
+      ]
+    }
+  }
 }

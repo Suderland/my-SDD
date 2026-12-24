@@ -1,0 +1,8 @@
+{
+  "tools": {
+    "sast": {"category":"security","argv":["semgrep","scan","--config","security/semgrep.yml","--metrics=off","--error","--strict","."],"timeout_seconds":600},
+    "components": {"category":"security","argv":["trivy","fs","--scanners","vuln","--severity","HIGH,CRITICAL","--exit-code","1","."],"timeout_seconds":600},
+    "secrets": {"category":"security","argv":["trivy","fs","--scanners","secret","--exit-code","1","."],"timeout_seconds":600},
+    "inventory": {"category":"build","effect":"write","argv":["trivy","fs","--format","cyclonedx","--output",".agents/.harness-state/sbom.json","."],"timeout_seconds":600}
+  }
+}
