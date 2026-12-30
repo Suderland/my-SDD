@@ -88,6 +88,24 @@
     "features/MYSDD-005/verification/REQ-RULE-001.json": {
       "path": "features/MYSDD-005/verification/REQ-RULE-001.json"
     },
+    "features/MYSDD-006/PLAN.md": {
+      "path": "features/MYSDD-006/PLAN.md"
+    },
+    "features/MYSDD-006/SPEC.md": {
+      "path": "features/MYSDD-006/SPEC.md"
+    },
+    "features/MYSDD-006/STATE.json": {
+      "path": "features/MYSDD-006/STATE.json",
+      "requirements": [
+        "REQ-DISC-001"
+      ]
+    },
+    "features/MYSDD-006/TASKS.md": {
+      "path": "features/MYSDD-006/TASKS.md"
+    },
+    "features/MYSDD-006/security/REQ-DISC-001.json": {
+      "path": "features/MYSDD-006/security/REQ-DISC-001.json"
+    },
     "roadmap.json": {
       "path": "roadmap.json"
     }

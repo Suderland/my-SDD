@@ -8,6 +8,26 @@ description: Resolves consequential ambiguity in software requirements before im
 
 Clarify only what materially improves the implementation decision.
 
+## Modes before coding
+
+Use the mode selected in AGENTS.md. A user choice takes priority over automatic
+triage. Inspect evidence first, including approved BUSINESS_RULES.md sections.
+Apply this to bugs, changes and migrations as well as new capabilities.
+
+- direct: proceed without an interview on established behavior or safe, reversible
+  assumptions. Disclose assumptions. If a consequential decision blocks safe work,
+  identify the blocker and continue independent work only.
+- clarify: resolve a focused decision with one question, a recommended answer and
+  its main trade-off. Stop when the acceptance criteria are testable.
+- grill-me: conduct a branching interview one decision at a time. Resolve upstream
+  choices first, challenge contradictions with concrete counterexamples, then
+  derive acceptance tests. Skip branches already settled by evidence or earlier
+  answers. Summarize scope, exclusions, decisions and unresolved blockers before
+  handing off to spec-lifecycle. Wait for answers before dependent coding.
+
+Never turn an interview into approval for a risky operation. In automatic mode
+reassess after each answer and stop when remaining choices are safely reversible.
+
 ## Workflow
 
 1. Read relevant `.agents/specs/` entries if they exist.
@@ -39,7 +59,7 @@ Clarify only what materially improves the implementation decision.
 
 ## Deep discovery mode
 
-When the user explicitly requests a deep interview/grill, explore as applicable:
+In grill-me mode, explore as applicable:
 
 1. intent and target users;
 2. success/failure outcomes;

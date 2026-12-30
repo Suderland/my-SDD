@@ -1,6 +1,6 @@
 {
-  "version": "0.7.0",
-  "file_count": 165,
+  "version": "0.8.0",
+  "file_count": 171,
   "files": [
     ".agents/INDEX.md",
     ".agents/harness/CONTEXT.yaml",
@@ -98,6 +98,11 @@
     ".agents/specs/features/MYSDD-005/STATE.json",
     ".agents/specs/features/MYSDD-005/TASKS.md",
     ".agents/specs/features/MYSDD-005/verification/REQ-RULE-001.json",
+    ".agents/specs/features/MYSDD-006/PLAN.md",
+    ".agents/specs/features/MYSDD-006/SPEC.md",
+    ".agents/specs/features/MYSDD-006/STATE.json",
+    ".agents/specs/features/MYSDD-006/TASKS.md",
+    ".agents/specs/features/MYSDD-006/security/REQ-DISC-001.json",
     ".agents/specs/registry.json",
     ".agents/specs/roadmap.json",
     ".github/workflows/validate.yml",
@@ -160,6 +165,7 @@
     "scripts/project.py",
     "scripts/update_roadmap.py",
     "scripts/validate_repo.py",
+    "tests/test_discovery.py",
     "tests/test_harness.py",
     "tests/test_installer_upgrade.py",
     "tests/test_my_sdd.py",

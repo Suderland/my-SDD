@@ -16,6 +16,9 @@ from orchestrator import advance, audit, run_tool, verify
 
 def context_args(parser):
     parser.add_argument("--kind")
+    parser.add_argument("--mode", choices=("auto", "direct", "clarify", "grill-me"), default="auto")
+    parser.add_argument("--uncertainty", choices=("none", "focused", "broad"),
+                        help="Remaining decisions after inspecting Specs and code")
     parser.add_argument("--control", action="append", default=[])
     parser.add_argument("--task", default="", help="Local classification hint; not persisted")
     parser.add_argument("--skill", action="append", default=[])
@@ -71,14 +74,14 @@ def main(argv=None):
         elif args.command == "context":
             manifest, documents, hit = select(root, config, kind=args.kind, task=args.task, feature=args.feature,
                                                specs=args.spec, skills=args.skill, references=args.reference, budget=args.budget,
-                                               control=args.control, phase=args.phase, requirement=args.requirement, known=args.known)
+                                               mode=args.mode, uncertainty=args.uncertainty, control=args.control, phase=args.phase, requirement=args.requirement, known=args.known)
             result = {"manifest": manifest, "cache_hit": hit}
             if args.emit:
                 result["documents"] = documents
         elif args.command == "transition":
             result = advance(root, config, args.feature, args.requirement, args.status, kind=args.kind,
                              task=args.task, approved=args.approved, reason=args.reason, skills=args.skill,
-                             specs=args.spec, references=args.reference, control=args.control)
+                             specs=args.spec, references=args.reference, mode=args.mode, uncertainty=args.uncertainty, control=args.control)
         elif args.command == "verify":
             result = verify(root, config, args.feature, args.requirement, trusted=args.trust_project_tools, recheck=args.recheck)
         elif args.command == "tool":

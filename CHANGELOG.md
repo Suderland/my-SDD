@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 · 2026-12-29
+
+- Added direct, clarify and grill-me modes to requirements discovery, context selection and workflow records.
+
 ## 0.7.0 · 2026-12-29
 
 - Added selective business rules, verification reports, independent review declarations and rule-level receipt checks. Existing projects opt in by linking rules in feature Specs.

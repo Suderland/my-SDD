@@ -1,0 +1,21 @@
+{
+  "requirement": "REQ-DISC-001",
+  "controls": {
+    "api-security": {
+      "status": "PASS",
+      "tool": "discovery_guard"
+    },
+    "authorization": {
+      "status": "PASS",
+      "tool": "discovery_guard"
+    },
+    "data-protection": {
+      "status": "PASS",
+      "tool": "discovery_guard"
+    },
+    "input-validation": {
+      "status": "PASS",
+      "tool": "discovery_guard"
+    }
+  }
+}

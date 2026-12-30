@@ -61,8 +61,25 @@ def scoped_controls(folder, requirement, ids, risks):
     return controls(scope, risks)
 
 
+def discovery_mode(task, mode, uncertainty, route):
+    """The caller assesses open decisions after inspecting project evidence."""
+    levels = {"none": "direct", "focused": "clarify", "broad": "grill-me"}
+    if mode != "auto":
+        if mode not in levels.values():
+            raise HarnessError("Unknown discovery mode")
+        return mode
+    prefix = re.match(r"^/(direct|clarify|grill-me)(?=\s|$)", task.strip(), re.I)
+    if prefix:
+        return prefix[1].lower()
+    if uncertainty is not None:
+        if uncertainty not in levels:
+            raise HarnessError("Unknown uncertainty level")
+        return levels[uncertainty]
+    return "clarify" if "requirements-discovery" in route else "direct"
+
+
 def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(), references=(), budget=None,
-           phase="full", requirement=None, control=(), known=()):
+           phase="full", requirement=None, control=(), known=(), mode="auto", uncertainty=None):
     settings = config["context"]
     kind = kind or classify(task)
     if kind not in settings["routing"]:
@@ -109,6 +126,11 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
         core = {"requirements-discovery", "spec-lifecycle", "architecture", "testing", "verification",
                 "debugging", "software-design", "code-quality"}
         route = [k for k in route if k in phase_skills or (phase != "discovery" and k not in core)]
+    chosen = discovery_mode(task, mode, uncertainty, [*route, *skills])
+    if chosen == "direct":
+        route = [s for s in route if s != "requirements-discovery"]
+    elif "requirements-discovery" not in route:
+        route = [*route, "requirements-discovery"]
     requested = [*route, *skills]
     entries = inventory(root)
     expanded = expand(entries, requested)
@@ -176,7 +198,7 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
         contents.append({"path": rel, "content": content})
     if total > limit:
         raise HarnessError(f"Context estimate {total} exceeds budget {limit}; narrow scope or adjust budget")
-    manifest = {"phase": phase, "requirement": requirement, "controls": risks, "kind": kind, "feature": feature, "skills": selected, "documents": documents,
+    manifest = {"discovery_mode": chosen, "phase": phase, "requirement": requirement, "controls": risks, "kind": kind, "feature": feature, "skills": selected, "documents": documents,
                 "budget_tokens": limit, "estimated_tokens": total, "token_estimate": "UTF-8 bytes/3 approximate"}
     if linked:
         manifest["business_rules"] = fingerprints(linked)

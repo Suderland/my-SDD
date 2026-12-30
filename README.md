@@ -1,4 +1,4 @@
-# my-SDD 0.7.0
+# my-SDD 0.8.0
 
 O **my-SDD** organiza o trabalho de agentes de programação a partir de requisitos verificáveis. Em *Spec-Driven Development* (SDD), a equipe registra o comportamento esperado e os critérios de aceite antes da implementação. O **Development Harness** é o programa Python que seleciona documentos, controla transições, executa testes configurados e registra o resultado.
 
@@ -52,6 +52,26 @@ flowchart TD
 
 Python 3.10+ e Git. A instalação básica usa apenas a biblioteca padrão. O núcleo não requer chave de provedor de IA.
 
+## Como escolher o nível de entrevista
+
+Antes de programar, o agente consulta as Specs, regras, testes e código. A [Skill de descoberta](.agents/skills/requirements-discovery/SKILL.md) orienta a conversa. O Harness seleciona o contexto e registra o modo no manifesto e no início do trabalho.
+
+| Decisões pendentes após a leitura | Modo | Exemplo de pedido ao agente |
+|---|---|---|
+| Nenhuma relevante | `direct` | `/direct Corrija o cálculo conforme a regra vigente.` |
+| Uma dúvida delimitada | `clarify` | `/clarify Defina comigo se o convite exige login.` |
+| Várias decisões interdependentes | `grill-me` | `/grill-me Vamos definir os métodos de valuation e os critérios de aceite.` |
+
+Os prefixos são convenções de texto no início do pedido. Não exigem um comando nativo do editor. Em modo automático, o agente informa a incerteza ao CLI após a análise. O CLI sozinho não entrevista o usuário.
+
+```sh
+python .agents/harness/harness.py context --kind bugfix --uncertainty broad --emit
+python .agents/harness/harness.py context --kind new_feature --mode direct
+python .agents/harness/harness.py context --task "/grill-me Criar carteira" --emit
+```
+
+Use as mesmas opções em `transition` ao iniciar o requisito. A prioridade é modo explícito, prefixo, avaliação de incerteza (`none`, `focused`, `broad`) e por fim rota da fase. Sem avaliação, uma rota que inclui a Skill sugere `clarify`, as demais sugerem `direct`. Reavalie a sugestão após consultar o projeto. O modo direto preserva controles e aprovações. Se faltar decisão indispensável, o agente informa o impedimento.
+
 ## Economia de contexto
 
 O seletor lê os metadados das Skills localmente. Só devolve os corpos dos documentos escolhidos quando recebe `--emit`. Uma tarefa de documentação, por exemplo, seleciona `documentation` e `verification`. As referências de banco de dados ficam fora da saída até serem necessárias.
@@ -59,9 +79,9 @@ O seletor lê os metadados das Skills localmente. Só devolve os corpos dos docu
 <!-- benchmark-start -->
 | Tarefa | Todas as Skills do núcleo | Seleção por tipo | Redução por tipo | Apenas fase de implementação |
 |---|---:|---:|---:|---:|
-| Correção de bug | 10811 | 5452 | 49,6% | 4833 |
-| Nova funcionalidade | 10811 | 7585 | 29,8% | 4345 |
-| Documentação | 10811 | 3995 | 63,0% | 3376 |
+| Correção de bug | 12193 | 6250 | 48,7% | 5141 |
+| Nova funcionalidade | 12193 | 8967 | 26,5% | 4653 |
+| Documentação | 12193 | 4793 | 60,7% | 3684 |
 <!-- benchmark-end -->
 
 Reproduza com `python scripts/context_benchmark.py` na raiz do framework. A base inclui o contrato, o índice de progresso e os 11 arquivos SKILL.md do núcleo. A mesma tarefa é comparada sem uma feature, sem riscos adicionais e sem reaproveitar hashes. A última coluna mede apenas uma fase. Somar chamadas de várias fases sem reaproveitamento pode aumentar o total.

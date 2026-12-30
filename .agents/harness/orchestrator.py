@@ -60,7 +60,7 @@ def regenerate_index(root):
         raise HarnessError("Could not run index generator")
 
 
-def advance(root, config, feature, requirement, new, *, kind=None, task="", approved=False, reason=None, skills=(), specs=(), references=(), control=()):
+def advance(root, config, feature, requirement, new, *, kind=None, task="", approved=False, reason=None, skills=(), specs=(), references=(), control=(), mode="auto", uncertainty=None):
     if new == "verified":
         raise HarnessError("Use verify; direct verified transitions are forbidden")
     with operation_lock(root):
@@ -76,10 +76,10 @@ def advance(root, config, feature, requirement, new, *, kind=None, task="", appr
         if new == "in_progress":
             manifest, _, _ = select(root, config, kind=kind, task=task, feature=feature,
                                     skills=skills, specs=specs, references=references,
-                                    control=control, requirement=requirement)
+                                    control=control, requirement=requirement, mode=mode, uncertainty=uncertainty)
             if (manifest["controls"] or manifest["kind"] in config["policies"]["approval_kinds"]) and not approved:
                 raise HarnessError("Risky workflow requires explicit --approved")
-            info["workflow"] = {"scoped_risk": True, "controls": manifest["controls"], "kind": manifest["kind"], "context_id": manifest["id"], "approval_declared": approved}
+            info["workflow"] = {"discovery_mode": manifest["discovery_mode"], "scoped_risk": True, "controls": manifest["controls"], "kind": manifest["kind"], "context_id": manifest["id"], "approval_declared": approved}
             info["evidence"] = []
         elif new == "implemented" and not info.get("workflow"):
             raise HarnessError("Start the requirement through the harness before implementation")

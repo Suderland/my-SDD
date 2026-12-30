@@ -1,0 +1,30 @@
+{
+  "feature": "MYSDD-006",
+  "name": "Modos de descoberta",
+  "stage": "delivery",
+  "requirements": {
+    "REQ-DISC-001": {
+      "status": "verified",
+      "tasks": [
+        "T-7"
+      ],
+      "evidence": [
+        "harness:evidence/0c34f3b615c64691a0e4ed1bad7e1f7d.json"
+      ],
+      "workflow": {
+        "scoped_risk": true,
+        "controls": [
+          "api-security",
+          "authorization",
+          "data-protection",
+          "input-validation"
+        ],
+        "kind": "new_feature",
+        "context_id": "00f99db27bb31713642a34a570a15d9c3af8e9b5f27844a22e35089de77ae23f",
+        "approval_declared": true
+      },
+      "blocked_by": null
+    }
+  },
+  "updated_at": "2026-12-30T02:34:48.313393+00:00"
+}

@@ -41,7 +41,14 @@ If `.agents/specs/` is absent or empty, treat the project as having no persisted
 
 ## 4. Requirements before implementation
 
-For material new behavior, use `requirements-discovery` when requirements contain consequential uncertainty.
+Before coding any task, inspect Specs, linked rules, tests and code. Honor the user's
+direct, clarify or grill-me choice (including a leading slash). Otherwise classify
+remaining consequential decisions: none → direct, focused → clarify, broad or
+interdependent → grill-me. Pass --uncertainty none|focused|broad or the explicit
+--mode to context and transition. Reassess a routing default after inspection.
+Direct skips the interview. Record reversible assumptions and stop dependent work
+on unresolved blockers. Other modes use requirements-discovery. No mode waives
+approval, testing, verification or security controls.
 
 Inspect existing Specs and code before asking questions. Ask only when an unresolved decision can materially change behavior, architecture, security, data, compatibility, acceptance criteria, cost of reversal, or scope.
 

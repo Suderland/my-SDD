@@ -235,6 +235,35 @@
         "test_rules.py",
         "-v"
       ]
+    },
+    "discovery_acceptance": {
+      "category": "acceptance",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_discovery.py",
+        "-v"
+      ]
+    },
+    "discovery_guard": {
+      "category": "security",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_discovery.py",
+        "-k",
+        "test_prompt_and_privacy"
+      ]
     }
   },
   "acceptance": {
@@ -276,6 +305,10 @@
     ],
     "REQ-RULE-001": [
       "rules_acceptance",
+      "structure"
+    ],
+    "REQ-DISC-001": [
+      "discovery_acceptance",
       "structure"
     ]
   },

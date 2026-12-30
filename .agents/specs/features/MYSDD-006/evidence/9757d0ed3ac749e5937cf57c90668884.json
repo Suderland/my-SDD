@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "security": {
+    "controls": [
+      "api-security",
+      "authorization",
+      "data-protection",
+      "input-validation"
+    ],
+    "report_sha256": "7a9901e4bb31b0d34551ef44c60ebaa0ab22b61ec2a1065f9ed3898099cbfdf0",
+    "tools": [
+      "discovery_guard"
+    ]
+  },
+  "id": "9757d0ed3ac749e5937cf57c90668884",
+  "feature": "MYSDD-006",
+  "requirement": "REQ-DISC-001",
+  "timestamp": "2026-12-30T02:34:31.383650+00:00",
+  "passed": true,
+  "snapshot_before": {
+    "sha256": "394f434847e6fcb32782f2ff1bccd9a713e40a2438f051652fb5faf06dac6af3",
+    "files": 162,
+    "bytes": 319965
+  },
+  "snapshot_after": {
+    "sha256": "394f434847e6fcb32782f2ff1bccd9a713e40a2438f051652fb5faf06dac6af3",
+    "files": 162,
+    "bytes": 319965
+  },
+  "state_unchanged": true,
+  "context_id": "00f99db27bb31713642a34a570a15d9c3af8e9b5f27844a22e35089de77ae23f",
+  "policy_sha256": "5bb5af194f32475f5441b602fb2ffe17dd4f6db2fd41b48e832a0f22e6bea2f0",
+  "required_categories": [
+    "e2e",
+    "mutation",
+    "security",
+    "unit"
+  ],
+  "waivers": {},
+  "acceptance_tools": [
+    "discovery_acceptance",
+    "structure"
+  ],
+  "checks": [
+    {
+      "tool": "discovery_acceptance",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 1119
+    },
+    {
+      "tool": "discovery_guard",
+      "category": "security",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 265
+    },
+    {
+      "tool": "e2e",
+      "category": "e2e",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 521
+    },
+    {
+      "tool": "mutation",
+      "category": "mutation",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 6331
+    },
+    {
+      "tool": "structure",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 64
+    },
+    {
+      "tool": "unit",
+      "category": "unit",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 64
+    }
+  ],
+  "receipt_sha256": "a4465cd54e4159cb7fb6639cb7159cd17fdcad903dea826f9be7a1f7569e3b93"
+}

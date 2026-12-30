@@ -36,6 +36,12 @@
       "title": "Regras e verificação",
       "phase": "Qualidade",
       "release": "0.7.0"
+    },
+    {
+      "id": "S07",
+      "title": "Descoberta proporcional",
+      "phase": "Qualidade",
+      "release": "0.8.0"
     }
   ],
   "items": [
@@ -136,6 +142,17 @@
       "sprint": "S06",
       "priority": "P0",
       "points": 5,
+      "depends": [
+        "REQ-CTX-001"
+      ]
+    },
+    {
+      "id": "REQ-DISC-001",
+      "ref": "RF-SDD-11",
+      "title": "Modos de descoberta",
+      "sprint": "S07",
+      "priority": "P0",
+      "points": 3,
       "depends": [
         "REQ-CTX-001"
       ]
