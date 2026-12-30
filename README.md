@@ -1,8 +1,8 @@
-# my-SDD 1.0.0
+# my-SDD 1.1.0
 
 O my-SDD ajuda um agente a transformar uma ideia em uma entrega verificável. A equipe define o problema, registra regras, desenha a experiência quando necessário e especifica o comportamento antes da implementação. O Harness seleciona o contexto, verifica a prontidão, executa os testes configurados e registra evidências.
 
-[Começar um projeto](#primeiro-projeto) · [Arquitetura](#arquitetura-do-produto-à-entrega) · [Comandos de conversa](#comandos-de-etapa) · [Prontidão](#prontidão-e-impacto) · [Referência completa](#referência-de-comandos) · [Migrar](#migração-da-versão-08)
+[Perfis](#perfis-de-projeto) · [Começar um projeto](#primeiro-projeto) · [Arquitetura](#arquitetura-do-produto-à-entrega) · [Comandos de conversa](#comandos-de-etapa) · [Prontidão](#prontidão-e-impacto) · [Referência completa](#referência-de-comandos) · [Migrar](#migração-da-versão-08)
 
 ## Primeiro projeto
 
@@ -18,6 +18,54 @@ python .agents/harness/harness.py resume
 Abra a pasta criada no editor e peça ao agente que leia o AGENTS.md. Um primeiro pedido possível é `/start-project /grill-me Quero ajudar pequenos comerciantes a conferir pedidos duplicados. Comece pelas evidências do problema e pelo limite de investimento.`
 
 O primeiro diagnóstico deve indicar pendências. Os arquivos contêm rascunhos. Para uma API, biblioteca ou pipeline sem telas, omita `--frontend` e use `start` sem `--ui`. O planejamento é opcional. O instalador prepara as competências e o comando `start` cria os documentos ausentes. Nenhum deles chama um modelo de IA.
+
+## Perfis de projeto
+
+Escolha o perfil na instalação. Para uma API sem telas, execute estes comandos a partir do clone do framework.
+
+```sh
+python scripts/my_sdd.py init ../pedidos --profile backend --stack node-express --stack postgresql
+cd ../pedidos
+python .agents/harness/harness.py start
+python .agents/harness/harness.py context --task "Implementar API de pedidos" --phase implementation --emit
+```
+
+| Perfil | O que acrescenta ao núcleo | Exemplo de tarefa |
+|---|---|---|
+| `minimal` | Contrato compacto e 13 competências centrais | Especificar uma biblioteca |
+| `backend` | Serviços, contratos de API, persistência e observabilidade | Implementar endpoint de pedidos |
+| `frontend` | Interface, acessibilidade e Design Engineering | Implementar tela de consulta |
+| `fullstack` | Pacotes backend e frontend | Implementar endpoint e tela |
+| `data` | `data-engineering` para ingestão, qualidade e reprocessamento | Implementar ETL da CVM |
+| `ai` | Pacote LLM Native com RAG, agentes e avaliação | Implementar recuperação com RAG |
+| `automation` | `workflow-automation` para eventos, repetição segura e retomada | Implementar workflow n8n |
+
+```mermaid
+flowchart TD
+  A["init ou update"] --> B{"Perfil salvo ou solicitado?"}
+  B -->|Sim| C["Gerar AGENTS.md compacto e instalar pacotes"]
+  B -->|Não| D["Manter contrato tradicional"]
+  C --> E["Selecionar por tarefa, fase e pacotes"]
+  D --> F["Selecionar por tipo e fase"]
+  E --> G["Incluir controles e competências explícitas"]
+  F --> G
+  G --> H["Conferir orçamento e emitir manifesto"]
+```
+
+O perfil define quais competências ficam disponíveis. O Harness usa palavras da tarefa em português e inglês nas fases `planning`, `implementation` e `full`. Por exemplo, “endpoint” seleciona `backend-development`, e “OpenAPI” seleciona `api-design`. A seleção adicional respeita o estágio de conversa e fica fora da descoberta e do tipo `documentation`. Confira `manifest.skills` e use `--skill` para completar uma seleção ambígua. As opções `--stack` continuam independentes. Para criar jornadas e protótipos, instale um perfil com frontend e use `start --ui`.
+
+Na raiz do framework, combine perfis ou amplie um projeto existente.
+
+```sh
+python scripts/my_sdd.py init ../assistente --profile backend --profile ai
+python scripts/my_sdd.py init ../coletor --profile data --profile automation --planning
+python scripts/my_sdd.py update ../pedidos --profile backend
+python scripts/my_sdd.py status ../pedidos
+```
+
+O arquivo `.my-sdd.json` registra perfis, pacotes e hashes. O comando `update` preserva Specs e soma pacotes. Se um projeto já possui frontend, adicionar backend mantém ambos. O perfil `minimal` aceita planejamento, exige ausência de pacotes técnicos e pode evoluir para um perfil especializado. Sem perfil salvo ou solicitado, as opções tradicionais mantêm o contrato genérico. Revise conflitos locais antes de usar `--force`, que cria uma cópia de segurança.
+
+**Medição reproduzível.** Para comparar, repita o primeiro exemplo em outra pasta trocando `--profile backend` por `--backend` e acrescentando `--skill backend-development` ao comando `context`. Em instalações limpas, o contexto estimado passou de 6.588 para 4.345 tokens (34,0% a menos). Ambos selecionaram `testing`, `backend-development`, `security` e os controles de API, autorização e validação de entradas. O perfil dispensa instruções de interface nessa tarefa. O custo real depende do modelo, do editor e dos documentos do projeto. A estimativa mede apenas o contexto selecionado pelo Harness.
 
 ## Arquitetura do produto à entrega
 
@@ -249,9 +297,9 @@ O seletor lê os metadados das Skills localmente. Só devolve os corpos dos docu
 <!-- benchmark-start -->
 | Tarefa | Todas as Skills do núcleo | Seleção por tipo | Redução por tipo | Apenas fase de implementação |
 |---|---:|---:|---:|---:|
-| Correção de bug | 13819 | 6827 | 50,6% | 5619 |
-| Nova funcionalidade | 13819 | 9777 | 29,2% | 5131 |
-| Documentação | 13819 | 5370 | 61,1% | 4162 |
+| Correção de bug | 13840 | 6848 | 50,5% | 5640 |
+| Nova funcionalidade | 13840 | 9798 | 29,2% | 5152 |
+| Documentação | 13840 | 5391 | 61,0% | 4183 |
 <!-- benchmark-end -->
 
 Reproduza com `python scripts/context_benchmark.py` na raiz do framework. A base inclui o contrato, o índice de progresso e os 13 arquivos SKILL.md do núcleo. A mesma tarefa é comparada sem uma feature, sem riscos adicionais e sem reaproveitar hashes. A última coluna mede apenas uma fase. Somar chamadas de várias fases sem reaproveitamento pode aumentar o total.
@@ -405,6 +453,7 @@ Em `init` e `update`, combine as opções necessárias.
 
 | Opção | O que inclui ou altera |
 |---|---|
+| `--profile NOME` | Seleciona um [perfil](#perfis-de-projeto) em `init` e `update`. Repita para combinar especialidades. |
 | `--backend`, `--frontend`, `--llm-native` | Pacotes de competências por área. Cada opção é independente. |
 | `--planning` | Scripts de planejamento e modelos iniciais ausentes. Um roadmap manual precisa ser preservado antes de ativar o pacote. |
 | `--stack NOME` | Repita para combinar `node-express`, `postgresql`, `redis`, `supabase`, `wasp` e `python-fastapi`. |

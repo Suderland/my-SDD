@@ -14,7 +14,32 @@ REPO = Path(__file__).resolve().parents[1]
 VERSION = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 LOCK = ".my-sdd.json"
 STACKS = ("node-express", "postgresql", "redis", "supabase", "wasp", "python-fastapi")
-PACKS = ("backend", "frontend", "llm_native")
+PACKS = ("backend", "frontend", "llm_native", "data", "automation")
+PROFILES = {
+    "backend": ("backend",), "frontend": ("frontend",),
+    "fullstack": ("backend", "frontend"), "data": ("data",),
+    "ai": ("llm_native",), "automation": ("automation",), "minimal": (),
+}
+GUIDANCE = {
+    "backend": "Use backend-development for services, api-design for contracts and database-design for persistence.",
+    "frontend": "Use start --ui for UI projects. Use /design-engineering for journeys and /prototype for local previews. Apply frontend-development and accessibility to interactions.",
+    "llm_native": "Select the relevant AI kind for orchestration, retrieval, tools or evaluation. Test model behavior against representative cases.",
+    "data": "Use data-engineering for pipelines, data quality, replay and reconciliation.",
+    "automation": "Use workflow-automation for triggers, retries and safe recovery.",
+}
+
+
+def profile_contract(packs):
+    text = (REPO / "packs/AGENTS.profile.md").read_text(encoding="utf8")
+    scope = [GUIDANCE[k] for k in PACKS if packs[k]]
+    if scope:
+        text += "\n## Scope\n\n" + "\n".join(scope) + "\n"
+    # Share the full safety, planning and rule policies with the standard contract.
+    sections = (REPO / "AGENTS.md").read_text(encoding="utf8").split("\n## ")
+    for section in sections:
+        if section.startswith(("11. ", "15. ")) or (packs.get("planning") and section.startswith("14. ")):
+            text += "\n## " + section.split(". ", 1)[1].rstrip() + "\n"
+    return text.encode("utf8")
 
 
 def sha(path):
@@ -52,14 +77,22 @@ def safe_target(root, relative):
     return path
 
 
-def install(target: Path, backend=False, frontend=False, update=False, llm_native=False, force=False, planning=False, stacks=()):
+def install(target: Path, backend=False, frontend=False, update=False, llm_native=False, force=False, planning=False, stacks=(), profiles=()):
     target = target.resolve()
     target.mkdir(parents=True, exist_ok=True)
     lock_path = safe_target(target, LOCK)
     old = read_lock(target) if update else {}
+    selected = set(old.get("profiles", [])) | set(profiles)
+    if set(profiles) - {"minimal"} and "minimal" not in profiles:
+        selected.discard("minimal")
+    if selected - PROFILES.keys():
+        raise SystemExit("Unknown profile")
+    enabled = {pack for name in selected for pack in PROFILES[name]}
     desired = {"backend": backend, "frontend": frontend, "llm_native": llm_native}
-    packs = {key: bool(old.get("packs", {}).get(key) or desired[key]) for key in PACKS}
+    packs = {key: bool(old.get("packs", {}).get(key) or desired.get(key) or key in enabled) for key in PACKS}
     packs["stacks"] = sorted(set(stacks) | set(old.get("packs", {}).get("stacks", [])))
+    if "minimal" in selected and (len(selected) > 1 or any(packs.values())):
+        raise SystemExit("minimal requires core only. Choose a specialized profile to extend it.")
     seeds = {}
     if planning or old.get("packs", {}).get("planning"):
         packs["planning"] = True
@@ -71,6 +104,27 @@ def install(target: Path, backend=False, frontend=False, update=False, llm_nativ
             if not dest.exists():
                 seeds[dest] = REPO / "packs/planning" / dest.name
     files = managed_files(packs)
+    generated = {"AGENTS.md": profile_contract(packs)} if selected else {}
+    if selected and not packs["frontend"]:
+        # Keep public entry point testing and trust boundary checks independent of UI.
+        for skill, edits in {
+            "testing": [("/accessibility", ""), ("browser, HTTP API", "HTTP API")],
+            "security": [("Treat frontend validation as UX.", "Never trust client validation.")],
+            "requirements-discovery": [("\nand design-engineering for interaction decisions when installed", "")],
+            "verification": [("manual/visual", "manual")],
+        }.items():
+            rel = f".agents/skills/{skill}/SKILL.md"
+            text = files[rel].read_text(encoding="utf8")
+            for original, replacement in edits:
+                text = text.replace(original, replacement)
+            if skill == "verification":
+                text = text.removesuffix(
+                    "For UI review the actual flow at narrow and wide widths, keyboard and recovery states.\n"
+                    "Compare production behavior to the approved journey. Prototype screenshots alone\n"
+                    "cannot establish production acceptance.\n")
+            generated[rel] = text.encode("utf8")
+    new_hashes = {rel: hashlib.sha256(generated[rel]).hexdigest() if rel in generated else sha(src)
+                  for rel, src in files.items()}
     hashes = old.get("file_hashes", {})
     legacy = update and not hashes
     conflicts = []
@@ -79,7 +133,7 @@ def install(target: Path, backend=False, frontend=False, update=False, llm_nativ
         dest = safe_target(target, rel)
         if dest.exists() and not dest.is_file():
             raise SystemExit(f"Managed target is not a file: {rel}")
-        if dest.exists() and sha(dest) != sha(source):
+        if dest.exists() and sha(dest) != new_hashes[rel]:
             unchanged = hashes.get(rel) == sha(dest)
             if not unchanged and not (legacy or force):
                 conflicts.append(rel)
@@ -101,13 +155,17 @@ def install(target: Path, backend=False, frontend=False, update=False, llm_nativ
     for rel, source in files.items():
         dest = safe_target(target, rel)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.exists() or sha(dest) != sha(source):
-            shutil.copy2(source, dest)
+        if not dest.exists() or sha(dest) != new_hashes[rel]:
+            if rel in generated:
+                dest.write_bytes(generated[rel])
+            else:
+                shutil.copy2(source, dest)
     lock = {
         "version": VERSION, "packs": packs,
         "managed": ["AGENTS.md", ".agents/skills/", ".agents/harness/"],
         "preserved": [".agents/specs/", ".agents/.harness-state/"],
-        "file_hashes": {rel: sha(src) for rel, src in files.items()},
+        "file_hashes": new_hashes,
+        "profiles": sorted(selected),
     }
     lock_path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
     if packs.get("planning"):
@@ -147,6 +205,7 @@ def main():
     for name in ("init", "update"):
         p = sub.add_parser(name)
         p.add_argument("target")
+        p.add_argument("--profile", action="append", choices=PROFILES, default=[], help="Repeat to combine specializations")
         p.add_argument("--stack", action="append", choices=STACKS, default=[])
         p.add_argument("--backend", action="store_true")
         p.add_argument("--frontend", action="store_true")
@@ -158,7 +217,7 @@ def main():
     args = ap.parse_args()
     target = Path(args.target)
     if args.cmd in {"init", "update"}:
-        install(target, args.backend, args.frontend, args.cmd == "update", args.llm_native, args.force, args.planning, args.stack)
+        install(target, args.backend, args.frontend, args.cmd == "update", args.llm_native, args.force, args.planning, args.stack, args.profile)
     else:
         lock = read_lock(target)
         print(json.dumps(lock, indent=2))

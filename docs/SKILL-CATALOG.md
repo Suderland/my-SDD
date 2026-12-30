@@ -58,3 +58,8 @@ Maintainer Skills are intentionally excluded from normal project installations.
 ## Security and stack packs
 
 [security](../.agents/skills/security/SKILL.md) links 15 risk-specific references, a report schema and optional scanner examples. [Stack packs](../packs/stacks/README.md) are installed separately and require security. See [generated Core catalog](../.agents/skills/INDEX.md) for the current metadata.
+
+## Additional profiles
+
+- `data-engineering` (data) checks ingestion, quality and replay.
+- `workflow-automation` (automation) checks triggers, retries and external effects.

@@ -54,6 +54,12 @@
       "title": "Prontidão e impacto",
       "phase": "Produto",
       "release": "1.0.0"
+    },
+    {
+      "id": "S10",
+      "title": "Perfis de projeto",
+      "phase": "Eficiência",
+      "release": "1.1.0"
     }
   ],
   "items": [
@@ -189,6 +195,17 @@
       "points": 5,
       "depends": [
         "REQ-PRODUCT-001"
+      ]
+    },
+    {
+      "id": "REQ-PROFILE-001",
+      "ref": "RF-SDD-14",
+      "title": "Perfis de projeto",
+      "sprint": "S10",
+      "priority": "P0",
+      "points": 3,
+      "depends": [
+        "REQ-READY-001"
       ]
     }
   ],

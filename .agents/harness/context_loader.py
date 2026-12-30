@@ -12,6 +12,32 @@ from common import HarnessError, canonical, digest, read_json, state_dir, valid_
 from telemetry import emit
 
 
+SPECIALTIES = (
+    ("backend", r"apis?|endpoints?|backend|workers?|servicos?|services?|microservices?|microsservicos?", "backend-development"),
+    ("backend", r"openapi|api contract|contrato (?:da |de )?api", "api-design"),
+    ("backend", r"database|banco de dados|sql|postgresql|migracoes|migrations?|migracao", "database-design"),
+    ("frontend", r"ui|ux|frontend|telas?|screens?|componentes?|components?|react|css|formularios?", "frontend-development"),
+    ("frontend", r"wcag|acessibilidade|accessibility|aria", "accessibility"),
+    ("data", r"etl|elt|pipelines?|analytics|ingestao|ingestion|dataset|dados|data warehouse", "data-engineering"),
+    ("automation", r"n8n|automacao|automacoes|automation|workflows?|webhooks?|integracoes|integrations?", "workflow-automation"),
+    ("llm_native", r"rag|retrieval|embeddings?", "rag-engineering"),
+    ("llm_native", r"agentes?|agents?|agentic|agentico", "agent-orchestration"),
+)
+
+
+def profile_route(root, task, phase, stage, kind):
+    lock = within(root, ".my-sdd.json", must_exist=False)
+    state = read_json(lock) if lock.exists() else {}
+    profiles = state.get("profiles", [])
+    if (not profiles or phase not in ("planning", "implementation", "full")
+            or kind == "documentation" or stage not in (None, "plan")):
+        return profiles, []
+    text = normalized(task)
+    packs = state.get("packs", {})
+    return profiles, [skill for key, pattern, skill in SPECIALTIES
+                      if packs.get(key) and re.search(r"\b(?:" + pattern + r")\b", text)]
+
+
 def classify(task):
     text = normalized(task)
     signals = {
@@ -22,7 +48,10 @@ def classify(task):
         "new_feature": ("feature", "implement", "adicionar", "criar", "nova"),
         "documentation": ("documentation", "docs", "documentacao"),
     }
-    found = [kind for kind, words in signals.items() if any(word in text for word in words)]
+    # Acronyms such as RAG must not match ordinary words like "filtragem".
+    found = [kind for kind, words in signals.items()
+             if any((re.search(r"\b" + word + r"s?\b", text) if kind == "llm_native" else word in text)
+                    for word in words)]
     return next((k for k in found if k != "security_change"), found[0] if found else "general")
 
 
@@ -145,7 +174,8 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
         if path.is_absolute() or ".." in path.parts or path.suffix.lower() not in {".md", ".json", ".yaml"}:
             raise HarnessError("Explicit Specs must be relative document paths inside .agents/specs")
         paths.append(f".agents/specs/{path.as_posix()}")
-    route = settings["routing"][kind]
+    profiles, extra = profile_route(root, task, phase, stage, kind)
+    route = [*settings["routing"][kind], *extra]
     if phase != "full":
         core = {"requirements-discovery", "spec-lifecycle", "architecture", "testing", "verification",
                 "debugging", "software-design", "code-quality"}
@@ -235,6 +265,8 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
         manifest["business_rules"] = fingerprints(linked)
     if stage:
         manifest["stage"] = stage
+    if profiles:
+        manifest["profiles"] = profiles
     manifest["id"] = digest(canonical(manifest))
     cache = within(root, f'.agents/.harness-state/context-cache/{manifest["id"]}.json', must_exist=False)
     hit = cache.exists()

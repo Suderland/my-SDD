@@ -1,0 +1,26 @@
+{
+  "feature": "MYSDD-009",
+  "name": "Perfis de projeto",
+  "stage": "delivery",
+  "requirements": {
+    "REQ-PROFILE-001": {
+      "status": "verified",
+      "tasks": [
+        "T-10"
+      ],
+      "evidence": [
+        "harness:evidence/e51f93936adf414a87e921c22eb2482b.json"
+      ],
+      "workflow": {
+        "discovery_mode": "clarify",
+        "scoped_risk": true,
+        "controls": [],
+        "kind": "new_feature",
+        "context_id": "da54758740be9a639699e46d6ac7248742918b19da46b2c046aa45a3b96c5cb8",
+        "approval_declared": false
+      },
+      "blocked_by": null
+    }
+  },
+  "updated_at": "2026-12-30T03:34:31.609707+00:00"
+}

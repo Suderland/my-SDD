@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 · 2026-12-30
+
+- Added seven opt-in installation profiles, compact contracts, task routing and update support. Existing packs remain installed.
+- Added data-engineering and workflow-automation. Fixed accidental RAG detection inside words.
+
 ## 1.0.0 · 2026-12-30
 
 - Added opt-in product readiness, traceability, scoped context, impact and resume. Existing installations remain advisory.

@@ -11,3 +11,4 @@ Generated from feature `STATE.json` files. Do not hand-edit progress values.
 | MYSDD-006 | Modos de descoberta | delivery | 1/1 (100%) | — |
 | MYSDD-007 | Produto e experiência | delivery | 1/1 (100%) | — |
 | MYSDD-008 | Prontidão e impacto | delivery | 1/1 (100%) | — |
+| MYSDD-009 | Perfis de projeto | delivery | 1/1 (100%) | — |

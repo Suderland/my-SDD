@@ -278,6 +278,20 @@
         "test_product.py",
         "-v"
       ]
+    },
+    "profiles_acceptance": {
+      "category": "acceptance",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_profiles.py",
+        "-v"
+      ]
     }
   },
   "acceptance": {
@@ -331,6 +345,10 @@
     ],
     "REQ-READY-001": [
       "product_acceptance",
+      "structure"
+    ],
+    "REQ-PROFILE-001": [
+      "profiles_acceptance",
       "structure"
     ]
   },

@@ -123,3 +123,7 @@ sequenceDiagram
 ### RF-SDD-13
 
 **Prontidão e impacto** · REQ-READY-001. Verificar critérios e relações entre objetivos, regras, jornadas e requisitos. Impedir início e conclusão com lacunas em projetos aderentes. Manter o fluxo legado. [Spec](.agents/specs/features/MYSDD-008/SPEC.md).
+
+### RF-SDD-14
+
+**Perfis** · REQ-PROFILE-001. Selecionar competências por projeto e tarefa com contexto compacto. [Spec](.agents/specs/features/MYSDD-009/SPEC.md).

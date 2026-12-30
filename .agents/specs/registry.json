@@ -136,6 +136,21 @@
     "features/MYSDD-008/TASKS.md": {
       "path": "features/MYSDD-008/TASKS.md"
     },
+    "features/MYSDD-009/PLAN.md": {
+      "path": "features/MYSDD-009/PLAN.md"
+    },
+    "features/MYSDD-009/SPEC.md": {
+      "path": "features/MYSDD-009/SPEC.md"
+    },
+    "features/MYSDD-009/STATE.json": {
+      "path": "features/MYSDD-009/STATE.json",
+      "requirements": [
+        "REQ-PROFILE-001"
+      ]
+    },
+    "features/MYSDD-009/TASKS.md": {
+      "path": "features/MYSDD-009/TASKS.md"
+    },
     "roadmap.json": {
       "path": "roadmap.json"
     }
