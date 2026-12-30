@@ -1,0 +1,17 @@
+{
+  "requirement": "REQ-REUSE-001",
+  "controls": {
+    "data-protection": {
+      "status": "PASS",
+      "tool": "reuse_guard"
+    },
+    "input-validation": {
+      "status": "PASS",
+      "tool": "reuse_guard"
+    },
+    "session-management": {
+      "status": "PASS",
+      "tool": "reuse_guard"
+    }
+  }
+}

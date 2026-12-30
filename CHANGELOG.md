@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 · 2026-12-30
+
+- Added task-scoped Ponytail, method reuse review, local symbol search and bounded source excerpts.
+- Added opt-in incremental context, adaptive targets, focused testing references and token reports.
+- Kept architecture, domain, TDD, security and verification policies active at every level.
+
 ## 1.1.0 · 2026-12-30
 
 - Added seven opt-in installation profiles, compact contracts, task routing and update support. Existing packs remain installed.

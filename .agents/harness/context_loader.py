@@ -10,6 +10,8 @@ from pathlib import Path
 
 from common import HarnessError, canonical, digest, read_json, state_dir, valid_id, within, write_json
 from telemetry import emit
+from efficiency import target
+from reuse import snippet
 
 
 SPECIALTIES = (
@@ -108,9 +110,14 @@ def discovery_mode(task, mode, uncertainty, route):
 
 
 def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(), references=(), budget=None,
-           phase="full", requirement=None, control=(), known=(), mode="auto", uncertainty=None):
+           phase="full", requirement=None, control=(), known=(), mode="auto", uncertainty=None,
+           sources=(), complexity="auto", whole_skills=False):
     settings = config["context"]
     from readiness import STAGES, prefixes, sections, field, read
+    pony = re.match(r"^/ponytail(?=\s|$)(?:\s+(lite|full|ultra|off)(?=\s|$))?", task.strip(), re.I)
+    level = (pony[1] or "full").lower() if pony else None
+    if pony:
+        task = task.strip()[pony.end():].lstrip()
     stage, prefix_mode = prefixes(task)
     if mode == "auto" and prefix_mode:
         mode = prefix_mode
@@ -190,6 +197,10 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
     elif "requirements-discovery" not in route:
         route = [*route, "requirements-discovery"]
     requested = [*route, *skills]
+    if level in ("full", "ultra"):
+        requested.append("ponytail")
+        if phase in ("full", "planning", "implementation") and stage in (None, "plan"):
+            requested.extend(["architecture", "software-design", "testing"])
     entries = inventory(root)
     expanded = expand(entries, requested)
     for stack in expanded:
@@ -205,6 +216,11 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
     selected = expand(entries, requested)
     for skill in selected:
         paths.append(f".agents/skills/{valid_id(skill)}/SKILL.md")
+    if "testing" in selected:
+        for name, applies in (("new-behavior", "new_feature"), ("bug-fix", "bugfix")):
+            if (whole_skills or phase != "implementation" or kind not in ("bugfix", "new_feature")
+                    or kind == applies or "testing" in skills):
+                paths.append(f".agents/skills/testing/references/{name}.md")
     for ref in references:
         skill, sep, filename = ref.partition(":")
         path = Path(filename)
@@ -215,7 +231,22 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
     if any(not re.fullmatch("[a-f0-9]{64}", h) for h in known):
         raise HarnessError("Expected confirmed SHA-256 hashes")
     seen = set(known)
-    total = 0
+    total = baseline = 0
+
+    def include(rel, content):
+        nonlocal total, baseline
+        raw = content.encode("utf8")
+        sha = digest(raw)
+        cost = math.ceil((len(raw) + len(rel.encode()) + 32) / settings["bytes_per_token_estimate"])
+        baseline += cost
+        reused = sha in seen
+        documents.append(dict(path=rel, sha256=sha, estimated_tokens=0 if reused else cost,
+                              **({"reused": True} if reused else {})))
+        if not reused:
+            seen.add(sha)
+            total += cost
+            contents.append({"path": rel, "content": content})
+
     for rel in dict.fromkeys(paths):
         path = within(root, rel)
         if not path.is_file():
@@ -230,10 +261,8 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
             raise HarnessError(f"Context file is not UTF-8: {rel}") from exc
         if rel == product and scoped_product is not None:
             content = scoped_product
-            raw = content.encode()
         if rel == DOCUMENT and linked and "BUSINESS_RULES.md" not in specs:
             content = "\n".join(row["text"] for row in linked.values())
-            raw = content.encode()
         if rel == "REQUIREMENTS.md":
             plan = read_json(within(root, ".agents/specs/roadmap.json"))
             refs = [valid_id(row["ref"]) for row in plan["items"] if row["id"] == requirement]
@@ -244,23 +273,21 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
             if requirement not in re.findall(r"[A-Za-z0-9_-]+", section):
                 raise HarnessError("Requirement link mismatch")
             content = "### " + refs[0] + section
-            raw = content.encode()
         if requirement and rel.startswith(prefix + "/") and rel.rsplit("/", 1)[1] in docs:
             content = excerpt(rel, content, requirement, ids)
-            raw = content.encode()
-        sha = digest(raw)
-        if sha in seen:
-            documents.append({"path": rel, "sha256": sha, "estimated_tokens": 0, "reused": True})
-            continue
-        seen.add(sha)
-        tokens = math.ceil((len(raw) + len(rel.encode()) + 32) / settings["bytes_per_token_estimate"])
-        total += tokens
-        documents.append({"path": rel, "sha256": digest(raw), "estimated_tokens": tokens})
-        contents.append({"path": rel, "content": content})
+        include(rel, content)
+    if len(sources) > 12:
+        raise HarnessError("Select at most 12 source excerpts")
+    for spec in dict.fromkeys(sources):
+        include(spec, snippet(root, spec))
     if total > limit:
         raise HarnessError(f"Context estimate {total} exceeds budget {limit}; narrow scope or adjust budget")
     manifest = {"discovery_mode": chosen, "phase": phase, "requirement": requirement, "controls": risks, "kind": kind, "feature": feature, "skills": selected, "documents": documents,
                 "budget_tokens": limit, "estimated_tokens": total, "token_estimate": "UTF-8 bytes/3 approximate"}
+    preferred = target(kind, risks, complexity, limit)
+    manifest.update(unreused_tokens=baseline, target_tokens=preferred, over_target=total > preferred)
+    if level:
+        manifest["ponytail"] = level
     if linked:
         manifest["business_rules"] = fingerprints(linked)
     if stage:

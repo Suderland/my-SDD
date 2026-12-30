@@ -127,3 +127,7 @@ sequenceDiagram
 ### RF-SDD-14
 
 **Perfis** · REQ-PROFILE-001. Selecionar competências por projeto e tarefa com contexto compacto. [Spec](.agents/specs/features/MYSDD-009/SPEC.md).
+
+### RF-SDD-15
+
+**Reuso e contexto incremental** · REQ-REUSE-001. Revisar métodos e medir contexto sem relaxar controles. [Spec](.agents/specs/features/MYSDD-010/SPEC.md).

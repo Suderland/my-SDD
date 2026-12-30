@@ -292,6 +292,34 @@
         "test_profiles.py",
         "-v"
       ]
+    },
+    "reuse_acceptance": {
+      "category": "acceptance",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_reuse.py",
+        "-v"
+      ]
+    },
+    "reuse_guard": {
+      "category": "security",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_context_guard.py",
+        "-v"
+      ]
     }
   },
   "acceptance": {
@@ -350,6 +378,10 @@
     "REQ-PROFILE-001": [
       "profiles_acceptance",
       "structure"
+    ],
+    "REQ-REUSE-001": [
+      "reuse_acceptance",
+      "structure"
     ]
   },
   "source_paths": [
@@ -377,6 +409,10 @@
       ],
       "REQ-PACK-001": [
         "supply-chain"
+      ],
+      "REQ-REUSE-001": [
+        "input-validation",
+        "data-protection"
       ]
     }
   }

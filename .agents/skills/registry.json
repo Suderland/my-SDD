@@ -31,6 +31,11 @@
       "description": "Creates and updates durable technical documentation that explains system contracts, decisions, operations and developer workflows without duplicating obvious code. Use when behavior, architecture, APIs, setup, operations, migrations or non-obvious decisions change.",
       "requires": []
     },
+    "ponytail": {
+      "path": ".agents/skills/ponytail/SKILL.md",
+      "description": "Check existing methods and contracts before coding or reviewing. Use /ponytail for minimal complete changes without duplicated policy or broken boundaries.",
+      "requires": []
+    },
     "product-discovery": {
       "path": ".agents/skills/product-discovery/SKILL.md",
       "description": "Frame a new product, MVP or substantial change before implementation. Use evidence, scoped experiments, appetite, exclusions and measurable user outcomes.",
@@ -58,7 +63,7 @@
     },
     "testing": {
       "path": ".agents/skills/testing/SKILL.md",
-      "description": "Defines mandatory and risk-based software testing across unit, integration, contract, end-to-end, mutation, property-based, regression and non-functional tests. Use for any production behavior change, bug fix, test strategy, testing review, critical path, API/data change, or before declaring implementation verified.",
+      "description": "Use TDD, risk-based tests and verification evidence for production changes, defects, contracts and test reviews.",
       "requires": []
     },
     "verification": {

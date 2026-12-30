@@ -1,8 +1,8 @@
-# my-SDD 1.1.0
+# my-SDD 1.2.0
 
 O my-SDD ajuda um agente a transformar uma ideia em uma entrega verificável. A equipe define o problema, registra regras, desenha a experiência quando necessário e especifica o comportamento antes da implementação. O Harness seleciona o contexto, verifica a prontidão, executa os testes configurados e registra evidências.
 
-[Perfis](#perfis-de-projeto) · [Começar um projeto](#primeiro-projeto) · [Arquitetura](#arquitetura-do-produto-à-entrega) · [Comandos de conversa](#comandos-de-etapa) · [Prontidão](#prontidão-e-impacto) · [Referência completa](#referência-de-comandos) · [Migrar](#migração-da-versão-08)
+[Ponytail](#ponytail-e-reuso-de-métodos) · [Métricas](#contexto-incremental-e-métricas) · [Perfis](#perfis-de-projeto) · [Começar um projeto](#primeiro-projeto) · [Arquitetura](#arquitetura-do-produto-à-entrega) · [Comandos de conversa](#comandos-de-etapa) · [Prontidão](#prontidão-e-impacto) · [Referência completa](#referência-de-comandos) · [Migrar](#migração-da-versão-08)
 
 ## Primeiro projeto
 
@@ -32,7 +32,7 @@ python .agents/harness/harness.py context --task "Implementar API de pedidos" --
 
 | Perfil | O que acrescenta ao núcleo | Exemplo de tarefa |
 |---|---|---|
-| `minimal` | Contrato compacto e 13 competências centrais | Especificar uma biblioteca |
+| `minimal` | Contrato compacto e 14 competências centrais | Especificar uma biblioteca |
 | `backend` | Serviços, contratos de API, persistência e observabilidade | Implementar endpoint de pedidos |
 | `frontend` | Interface, acessibilidade e Design Engineering | Implementar tela de consulta |
 | `fullstack` | Pacotes backend e frontend | Implementar endpoint e tela |
@@ -65,7 +65,7 @@ python scripts/my_sdd.py status ../pedidos
 
 O arquivo `.my-sdd.json` registra perfis, pacotes e hashes. O comando `update` preserva Specs e soma pacotes. Se um projeto já possui frontend, adicionar backend mantém ambos. O perfil `minimal` aceita planejamento, exige ausência de pacotes técnicos e pode evoluir para um perfil especializado. Sem perfil salvo ou solicitado, as opções tradicionais mantêm o contrato genérico. Revise conflitos locais antes de usar `--force`, que cria uma cópia de segurança.
 
-**Medição reproduzível.** Para comparar, repita o primeiro exemplo em outra pasta trocando `--profile backend` por `--backend` e acrescentando `--skill backend-development` ao comando `context`. Em instalações limpas, o contexto estimado passou de 6.588 para 4.345 tokens (34,0% a menos). Ambos selecionaram `testing`, `backend-development`, `security` e os controles de API, autorização e validação de entradas. O perfil dispensa instruções de interface nessa tarefa. O custo real depende do modelo, do editor e dos documentos do projeto. A estimativa mede apenas o contexto selecionado pelo Harness.
+**Medição reproduzível.** Para comparar, repita o primeiro exemplo em outra pasta trocando `--profile backend` por `--backend` e acrescentando `--skill backend-development` ao comando `context`. Em instalações limpas, o contexto estimado passou de 6.204 para 3.961 tokens (36,2% a menos). Ambos selecionaram `testing`, `backend-development`, `security` e os controles de API, autorização e validação de entradas. O perfil dispensa instruções de interface nessa tarefa. O custo real depende do modelo, do editor e dos documentos do projeto. A estimativa mede apenas o contexto selecionado pelo Harness.
 
 ## Arquitetura do produto à entrega
 
@@ -290,6 +290,84 @@ python .agents/harness/harness.py context --task "/grill-me Criar carteira" --em
 
 Use as mesmas opções em `transition` ao iniciar o requisito. A prioridade é modo explícito, prefixo, avaliação de incerteza (`none`, `focused`, `broad`) e por fim rota da fase. Sem avaliação, uma rota que inclui a Skill sugere `clarify`, as demais sugerem `direct`. Reavalie a sugestão após consultar o projeto. O modo direto preserva controles e aprovações. Se faltar decisão indispensável, o agente informa o impedimento.
 
+## Ponytail e reuso de métodos
+
+O contrato exige procurar métodos existentes antes de criar outro. Use [Ponytail](.agents/skills/ponytail/SKILL.md) para aprofundar a revisão. A abordagem é inspirada no [projeto Ponytail](https://github.com/DietrichGebert/ponytail). No my-SDD cada pedido define seu nível. Coloque o comando primeiro, seguido da etapa e do modo de entrevista, se necessários.
+
+| Pedido | Comportamento |
+|---|---|
+| `/ponytail lite Corrigir recálculo do saldo` | Aplicar a checagem curta do contrato. |
+| `/ponytail /plan /direct Implementar API de pedidos` | Usar o modo completo. Investigar a solução atual, contratos, usos e alternativas antes de adicionar código. |
+| `/ponytail full Refatorar cálculo de total` | Mesmo nível completo, indicado explicitamente. |
+| `/ponytail ultra Revisar a importação` | Adicionalmente justificar cada nova abstração, método público e dependência. |
+| `/ponytail off Corrigir consulta` | Desativar a análise adicional nesse pedido. A revisão de reuso e os controles do projeto continuam valendo. |
+
+Nos níveis completos, o Harness acrescenta `architecture`, `software-design` e `testing` ao planejamento e à implementação sem retirar competências da rota. Segurança continua orientada pelos riscos. Preserve Clean Architecture, SOLID, DDD, portas, invariantes, TDD e testes dos consumidores existentes. A opção de conversa orienta o agente. A CLI seleciona instruções e evidências, sem executar a refatoração.
+
+```mermaid
+flowchart TD
+    A["Método proposto"] --> B["Buscar por nome, regra e comportamento"]
+    B --> C{"Contrato equivalente?"}
+    C -->|Sim| D{"Mesmo domínio e direção de dependência válida?"}
+    D -->|Sim| E["Reutilizar pelo contrato público"]
+    D -->|Não| F["Preservar limites e justificar separação"]
+    C -->|Não| G["Avaliar configuração e recursos nativos"]
+    G --> H["Implementar o necessário com TDD"]
+    E --> I["Testar consumidores e revisar o diff"]
+    F --> I
+    H --> I
+    I --> J["VERIFY com evidência da decisão"]
+```
+
+Exemplo de revisão de uma regra de cálculo. Procure também sinônimos, referências à regra e testes. Um total bruto e um total líquido podem coincidir hoje e evoluir separadamente. Confira moeda, arredondamento, impostos, permissões, erros, efeitos colaterais e transações antes de compartilhar a implementação. No VERIFY, cite o método reaproveitado ou registre o motivo da separação e os testes dos consumidores. A decisão semântica cabe ao agente e ao revisor.
+
+```sh
+python .agents/harness/harness.py reuse calcularTotal
+python .agents/harness/harness.py reuse calcular_total --same-body
+python .agents/harness/harness.py context --task "/ponytail full Implementar API de pedidos" --phase implementation --source src/pedidos.py:10-25 --emit
+```
+
+Substitua caminho e linhas por resultados do seu projeto. `reuse` localiza identificadores ignorando caixa e sublinhados. Em Python informa os limites da definição. `--same-body` procura também corpos de funções Python com árvore sintática igual, inclusive sob outro nome. Não detecta toda equivalência lógica. Em outras linguagens a busca é textual. Revise os candidatos antes de extrair ou remover métodos.
+
+O comando percorre até 3.000 arquivos elegíveis e devolve até 50 ocorrências. Consulte `truncated`, `scanned` e `skipped`. Pastas ocultas, dependências e várias saídas de build ficam fora. Arquivos não rastreados podem entrar. Só inclua código revisado e sem segredos. `--source` aceita até 12 trechos de 1 a 200 linhas inclusivas em arquivos de código de até 512.000 bytes, dentro do projeto e sem links simbólicos. A seleção é explícita para manter o controle do conteúdo enviado.
+
+## Contexto incremental e métricas
+
+Use um ID novo por conversa e agente. Informe `--session` somente se o conteúdo das respostas anteriores ainda estiver disponível no contexto. O Harness local não consegue detectar compactações do editor. Após troca de agente, perda de histórico ou entrega incompleta, troque o ID ou use `tokens reset` antes de continuar.
+
+```sh
+python .agents/harness/harness.py context --task "Implementar API de pedidos" --phase planning --session pedidos01 --emit
+python .agents/harness/harness.py context --task "Implementar API de pedidos" --phase implementation --session pedidos01 --emit
+python .agents/harness/harness.py context --task "Implementar API de pedidos" --phase verification --session pedidos01 --emit
+python .agents/harness/harness.py tokens report --session pedidos01
+python .agents/harness/harness.py tokens hotspots --session pedidos01
+python .agents/harness/harness.py tokens benchmark --task "Implementar API de pedidos"
+python .agents/harness/harness.py tokens reset --session pedidos01
+```
+
+Cada chamada recalcula a seleção e os hashes. A prévia sem `--emit` não marca documentos como entregues. O Harness reenvia conteúdo alterado e identifica o restante por `reused`. Sem `--session` não há reuso automático entre chamadas. `--known` continua disponível para hashes confirmados. O estado local em `.agents/.harness-state/` inclui hashes, IDs, caminhos nos manifestos e contagens. Evite dados sensíveis nesses identificadores. O reset limpa os hashes da sessão e mantém o histórico de métricas.
+
+| Comando ou opção | Uso |
+|---|---|
+| `tokens report` | Soma as emissões efetivas. Filtre por `--session`, `--feature` ou `--requirement`. Inclua as correções para medir o custo por requisito. |
+| `tokens hotspots` | Lista até 20 documentos por custo emitido com os mesmos filtros. Confira `missing_manifests` se o cache foi limpo. |
+| `tokens benchmark` | Simula planejamento, implementação e verificação sem alimentar o relatório de emissões. Aceita `--task`, `--kind`, `--feature` e `--requirement` com a feature. |
+| `context --whole-skills` | Inclui os dois roteiros de teste. Na implementação de uma funcionalidade ou correção, o padrão escolhe o respectivo roteiro. Em trabalho misto use esta opção. A política central permanece obrigatória. |
+| `context --complexity` | `auto` considera tipo e risco. Metas disponíveis em tokens estimados incluem `text` 1.000, `small` 2.000, `refactor` 3.000, `endpoint` 4.000, `feature` 6.000, `architecture` 10.000 e `critical` 16.000. |
+
+A meta é consultiva. Se `over_target` for verdadeiro, revise o escopo. O teto `--budget` continua obrigatório. Nenhum deles autoriza excluir requisitos ou controles para caber no orçamento.
+
+**Exemplo reproduzível no perfil backend** com Node Express e PostgreSQL, sem feature associada, usando os comandos acima em uma sessão nova.
+
+| Fase | Sem reutilização | Sessão contínua |
+|---|---:|---:|
+| Planejamento | 5.366 | 5.366 |
+| Implementação | 3.961 | 780 |
+| Verificação | 4.936 | 1.350 |
+| Total estimado | 14.263 | 7.496 |
+
+A redução de 47,4% mede documentos do Harness pelo estimador de bytes UTF-8 dividido por três com margem por arquivo. O valor exclui o restante do histórico, metadados da resposta, ferramentas externas e geração do modelo. Compare também aprovação dos testes, retrabalho e riscos.
+
 ## Economia de contexto
 
 O seletor lê os metadados das Skills localmente. Só devolve os corpos dos documentos escolhidos quando recebe `--emit`. Uma tarefa de documentação, por exemplo, seleciona `documentation` e `verification`. As referências de banco de dados ficam fora da saída até serem necessárias.
@@ -297,12 +375,12 @@ O seletor lê os metadados das Skills localmente. Só devolve os corpos dos docu
 <!-- benchmark-start -->
 | Tarefa | Todas as Skills do núcleo | Seleção por tipo | Redução por tipo | Apenas fase de implementação |
 |---|---:|---:|---:|---:|
-| Correção de bug | 13840 | 6848 | 50,5% | 5640 |
-| Nova funcionalidade | 13840 | 9798 | 29,2% | 5152 |
-| Documentação | 13840 | 5391 | 61,0% | 4183 |
+| Correção de bug | 14203 | 6703 | 52,8% | 5274 |
+| Nova funcionalidade | 14203 | 9653 | 32,0% | 4793 |
+| Documentação | 14203 | 5656 | 60,2% | 4386 |
 <!-- benchmark-end -->
 
-Reproduza com `python scripts/context_benchmark.py` na raiz do framework. A base inclui o contrato, o índice de progresso e os 13 arquivos SKILL.md do núcleo. A mesma tarefa é comparada sem uma feature, sem riscos adicionais e sem reaproveitar hashes. A última coluna mede apenas uma fase. Somar chamadas de várias fases sem reaproveitamento pode aumentar o total.
+Reproduza com `python scripts/context_benchmark.py` na raiz do framework. A base inclui o contrato, o índice de progresso e os 14 arquivos SKILL.md do núcleo. A mesma tarefa é comparada sem uma feature, sem riscos adicionais e sem reaproveitar hashes. A última coluna mede apenas uma fase. Somar chamadas de várias fases sem reaproveitamento pode aumentar o total.
 
 O cálculo usa bytes UTF-8, caminho e 32 bytes de margem por documento, divididos por três e arredondados para cima. São estimativas do conteúdo selecionado. A saída JSON, o código, o histórico da conversa, as ferramentas e o tokenizer do modelo mudam o custo real. O CLI não intercepta leituras do editor nem remove conteúdo já enviado.
 
@@ -510,6 +588,8 @@ Os valores aceitos por `--control` são `authentication`, `authorization`, `sess
 | `--feature ID` e `--requirement ID` | Selecionam a feature e, dentro dela, o requisito com suas regras vinculadas. Informe a feature ao filtrar por requisito. |
 | `--phase FASE` | `discovery` localiza o escopo, `requirements` refina o aceite, `planning` orienta o plano, `implementation` apoia a execução, `verification` reúne evidências e `full` é a seleção padrão. |
 | `--budget 8000` | Limita a estimativa em tokens. Se exceder o limite, reduza o escopo. O orçamento deve ser positivo e respeitar o máximo do projeto. |
+| `--session ID`, `--whole-skills`, `--complexity TIPO` | [Contexto incremental e métricas](#contexto-incremental-e-métricas). |
+| `--source ARQUIVO:INÍCIO-FIM` | Inclui [trechos selecionados após a busca](#ponytail-e-reuso-de-métodos). |
 | `--known HASH` | Reutiliza o SHA-256 de um documento ainda presente no contexto. Copie o valor de `manifest.documents[].sha256` e repita a opção para outros documentos. |
 | `--emit` | Inclui o texto dos documentos selecionados. Sem essa opção, consulte os metadados e o modo em `manifest.discovery_mode`. |
 

@@ -7,7 +7,8 @@ import json
 import sys
 from pathlib import Path
 
-from common import HarnessError
+from common import HarnessError, operation_lock
+import efficiency
 from config import load
 from context_loader import select, PHASES
 from catalog import generate
@@ -50,6 +51,24 @@ def main(argv=None):
     context.add_argument("--phase", choices=PHASES, default="full")
     context.add_argument("--requirement")
     context.add_argument("--known", action="append", default=[])
+    context.add_argument("--session", help="Unique ID of a confirmed live context")
+    context.add_argument("--whole-skills", action="store_true")
+    context.add_argument("--source", action="append", default=[], metavar="PATH:START-END")
+    context.add_argument("--complexity", choices=["auto", *efficiency.TARGETS], default="auto")
+    reuse = commands.add_parser("reuse")
+    reuse.add_argument("symbol")
+    reuse.add_argument("--same-body", action="store_true", help="Also compare Python method bodies via AST")
+    tokens = commands.add_parser("tokens").add_subparsers(dest="action", required=True)
+    tokens.add_parser("reset").add_argument("--session", required=True)
+    for name in ("benchmark", "report", "hotspots"):
+        sub = tokens.add_parser(name)
+        sub.add_argument("--feature")
+        sub.add_argument("--requirement")
+        if name == "benchmark":
+            sub.add_argument("--task", default="Implementar funcionalidade")
+            sub.add_argument("--kind")
+        else:
+            sub.add_argument("--session")
     context.add_argument("--feature")
     context.add_argument("--budget", type=int)
     context.add_argument("--emit", action="store_true", help="Include selected document content in stdout")
@@ -90,13 +109,27 @@ def main(argv=None):
             result = report(root, args.action, args.rule)
         elif args.command == "index":
             result = generate(root, args.check)
+        elif args.command == "reuse":
+            from reuse import search
+            result = search(root, args.symbol, args.same_body)
+        elif args.command == "tokens":
+            with operation_lock(root):
+                result = efficiency.metrics(root, args, config)
         elif args.command == "context":
-            manifest, documents, hit = select(root, config, kind=args.kind, task=args.task, feature=args.feature,
-                                               specs=args.spec, skills=args.skill, references=args.reference, budget=args.budget,
-                                               mode=args.mode, uncertainty=args.uncertainty, control=args.control, phase=args.phase, requirement=args.requirement, known=args.known)
-            result = {"manifest": manifest, "cache_hit": hit}
-            if args.emit:
-                result["documents"] = documents
+            with operation_lock(root):
+                prior = efficiency.known(root, args.session)
+                manifest, documents, hit = select(
+                    root, config, kind=args.kind, task=args.task, feature=args.feature, specs=args.spec,
+                    skills=args.skill, references=args.reference, budget=args.budget, mode=args.mode,
+                    uncertainty=args.uncertainty, control=args.control, phase=args.phase,
+                    requirement=args.requirement, known=[*prior, *args.known], sources=args.source,
+                    complexity=args.complexity, whole_skills=args.whole_skills)
+                result = {"manifest": manifest, "cache_hit": hit}
+                if args.emit:
+                    result["documents"] = documents
+                    print(json.dumps(result, ensure_ascii=False), flush=True)
+                    efficiency.record(root, args.session, manifest, prior)
+                    return 0
         elif args.command == "transition":
             result = advance(root, config, args.feature, args.requirement, args.status, kind=args.kind,
                              task=args.task, approved=args.approved, reason=args.reason, skills=args.skill,

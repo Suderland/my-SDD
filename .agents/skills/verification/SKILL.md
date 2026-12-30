@@ -15,7 +15,9 @@ Completion requires observed evidence.
 3. Run the narrowest checks that give fast feedback.
 4. Fix failures and repeat until clean.
 5. Run the broader project-required suite.
-6. Inspect the final diff and generated artifacts.
+6. Review diff and artifacts. Check new methods against existing definitions and callers.
+   Cite reuse or justify separation by contract or domain. Test old callers. Reject
+   duplicated policy, broken boundaries or weakened controls.
 7. Reconcile implementation/tests with Spec state.
 8. Report commands/checks actually executed and their outcomes.
 

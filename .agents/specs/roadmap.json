@@ -60,6 +60,12 @@
       "title": "Perfis de projeto",
       "phase": "Eficiência",
       "release": "1.1.0"
+    },
+    {
+      "id": "S11",
+      "title": "Reuso e contexto incremental",
+      "phase": "Eficiência",
+      "release": "1.2.0"
     }
   ],
   "items": [
@@ -206,6 +212,17 @@
       "points": 3,
       "depends": [
         "REQ-READY-001"
+      ]
+    },
+    {
+      "id": "REQ-REUSE-001",
+      "ref": "RF-SDD-15",
+      "title": "Reuso e contexto incremental",
+      "sprint": "S11",
+      "priority": "P0",
+      "points": 5,
+      "depends": [
+        "REQ-PROFILE-001"
       ]
     }
   ],

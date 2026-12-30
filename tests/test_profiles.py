@@ -81,7 +81,7 @@ class Profiles(unittest.TestCase):
     def test_minimal_and_local_edits(self):
         self.install("--profile", "minimal", "--profile", "data", success=False)
         self.install("--profile", "minimal")
-        self.assertEqual(len(list(self.target.glob(".agents/skills/*/SKILL.md"))), 13)
+        self.assertEqual(len(list(self.target.glob(".agents/skills/*/SKILL.md"))), 14)
         self.install("--profile", "backend", cmd="update")
         contract = self.target / "AGENTS.md"
         contract.write_text("local")

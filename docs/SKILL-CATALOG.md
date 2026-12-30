@@ -10,6 +10,7 @@
 | `spec-lifecycle` | Create, plan, task, track and reconcile feature Specs. |
 | `architecture` | System boundaries, dependency direction, DDD/Clean/Hexagonal trade-offs. |
 | `software-design` | SOLID, cohesion/coupling, abstractions, patterns and maintainability. |
+| `ponytail` | Check existing methods, contracts, domain ownership and caller regressions before adding code. |
 | `testing` | Unit, integration, contract, E2E, mutation, property-based and regression strategy. |
 | `security` | Threat-aware secure design and implementation. |
 | `code-quality` | Review, refactoring and maintainability gates. |

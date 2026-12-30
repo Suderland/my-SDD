@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "security": {
+    "controls": [
+      "data-protection",
+      "input-validation",
+      "session-management"
+    ],
+    "report_sha256": "6b47ead0aa9e2dd282b612791cc11e4d3b97abb869a15eef8c5fd4ea8b63b7c8",
+    "tools": [
+      "reuse_guard"
+    ]
+  },
+  "id": "4930b45bde92499bba89d3e48ac108af",
+  "feature": "MYSDD-010",
+  "requirement": "REQ-REUSE-001",
+  "timestamp": "2026-12-30T04:13:36.132750+00:00",
+  "passed": true,
+  "snapshot_before": {
+    "sha256": "8c23c4df72a27c2cdd74d22e81fd9e2b2d71b83784238fca82b70a4c46e3fd06",
+    "files": 206,
+    "bytes": 448333
+  },
+  "snapshot_after": {
+    "sha256": "8c23c4df72a27c2cdd74d22e81fd9e2b2d71b83784238fca82b70a4c46e3fd06",
+    "files": 206,
+    "bytes": 448333
+  },
+  "state_unchanged": true,
+  "context_id": "aa39ecc212fbf43e3e98478e9ca9f96be02dd542e7bcbfdf68d0398c654f19fd",
+  "policy_sha256": "334c26bb133fb2aa8151e9f0603e8c09c828f5845bee7c5b13517f98082e9a7e",
+  "required_categories": [
+    "e2e",
+    "mutation",
+    "security",
+    "unit"
+  ],
+  "waivers": {},
+  "acceptance_tools": [
+    "reuse_acceptance",
+    "structure"
+  ],
+  "checks": [
+    {
+      "tool": "e2e",
+      "category": "e2e",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 619
+    },
+    {
+      "tool": "mutation",
+      "category": "mutation",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 6380
+    },
+    {
+      "tool": "reuse_acceptance",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 1117
+    },
+    {
+      "tool": "reuse_guard",
+      "category": "security",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 1016
+    },
+    {
+      "tool": "structure",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 64
+    },
+    {
+      "tool": "unit",
+      "category": "unit",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 64
+    }
+  ],
+  "receipt_sha256": "b0cccd9ca04c06fa5625f962a547f6916de335e5715565d49add0c8074866ab5"
+}

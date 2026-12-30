@@ -1,0 +1,30 @@
+{
+  "feature": "MYSDD-010",
+  "name": "Reuso e contexto incremental",
+  "stage": "delivery",
+  "requirements": {
+    "REQ-REUSE-001": {
+      "status": "verified",
+      "tasks": [
+        "T-11"
+      ],
+      "evidence": [
+        "harness:evidence/4930b45bde92499bba89d3e48ac108af.json"
+      ],
+      "workflow": {
+        "discovery_mode": "clarify",
+        "scoped_risk": true,
+        "controls": [
+          "data-protection",
+          "input-validation",
+          "session-management"
+        ],
+        "kind": "new_feature",
+        "context_id": "aa39ecc212fbf43e3e98478e9ca9f96be02dd542e7bcbfdf68d0398c654f19fd",
+        "approval_declared": true
+      },
+      "blocked_by": null
+    }
+  },
+  "updated_at": "2026-12-30T04:13:36.133333+00:00"
+}
