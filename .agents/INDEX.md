@@ -7,6 +7,7 @@
 
 ## Project documents
 
+- [BUSINESS_RULES.md](specs/BUSINESS_RULES.md)
 - [HARNESS.json](specs/HARNESS.json)
 - [SECURITY.md](specs/SECURITY.md)
 - [roadmap.json](specs/roadmap.json)

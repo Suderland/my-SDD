@@ -93,6 +93,12 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
                 paths.append(rel)
         if not within(root, f"{prefix}/SPEC.md").is_file():
             raise HarnessError(f"No feature SPEC.md for {fid}")
+    from rules import DOCUMENT, fingerprints, select_rules
+    linked = {}
+    if feature and (requirement or (root / prefix / "STATE.json").exists()):
+        linked = select_rules(root, fid, requirement)
+        if linked:
+            paths.append(DOCUMENT)
     for spec in specs:
         path = Path(spec)
         if path.is_absolute() or ".." in path.parts or path.suffix.lower() not in {".md", ".json", ".yaml"}:
@@ -142,6 +148,9 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
             content = raw.decode("utf-8")
         except UnicodeError as exc:
             raise HarnessError(f"Context file is not UTF-8: {rel}") from exc
+        if rel == DOCUMENT and linked and "BUSINESS_RULES.md" not in specs:
+            content = "\n".join(row["text"] for row in linked.values())
+            raw = content.encode()
         if rel == "REQUIREMENTS.md":
             plan = read_json(within(root, ".agents/specs/roadmap.json"))
             refs = [valid_id(row["ref"]) for row in plan["items"] if row["id"] == requirement]
@@ -169,6 +178,8 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
         raise HarnessError(f"Context estimate {total} exceeds budget {limit}; narrow scope or adjust budget")
     manifest = {"phase": phase, "requirement": requirement, "controls": risks, "kind": kind, "feature": feature, "skills": selected, "documents": documents,
                 "budget_tokens": limit, "estimated_tokens": total, "token_estimate": "UTF-8 bytes/3 approximate"}
+    if linked:
+        manifest["business_rules"] = fingerprints(linked)
     manifest["id"] = digest(canonical(manifest))
     cache = within(root, f'.agents/.harness-state/context-cache/{manifest["id"]}.json', must_exist=False)
     hit = cache.exists()

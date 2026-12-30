@@ -7,3 +7,4 @@ Generated from feature `STATE.json` files. Do not hand-edit progress values.
 | MYSDD-002 | Executable harness and LLM-native pack | verified | 5/5 (100%) | — |
 | MYSDD-003 | Planejamento reutilizável | delivery | 1/1 (100%) | — |
 | MYSDD-004 | Contexto, segurança e stacks | delivery | 3/3 (100%) | — |
+| MYSDD-005 | Regras e verificação | delivery | 1/1 (100%) | — |

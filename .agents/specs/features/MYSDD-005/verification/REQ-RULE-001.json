@@ -1,0 +1,11 @@
+{
+  "BR-SDD-001": {
+    "sha256": "d77da8781bad1efddfc8e0b1b09995e6bc38af85e1887a5c0eeeeadeba39fa50",
+    "verdict": "PASS",
+    "interface": "CLI",
+    "command": "python -m unittest discover -s tests -p test_rules.py -v",
+    "expected": "Só mudanças em regras vinculadas vencem a cobertura específica.",
+    "observed": "Em F/R1, mudar BR-B-001 preservou cobertura e mudar BR-A-001 retornou código 1 com F/R1.",
+    "boundary": "Recusou rascunho, ID ausente, revisão zero, relatório ausente e autorrevisão de alto risco."
+  }
+}

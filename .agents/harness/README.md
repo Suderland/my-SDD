@@ -118,3 +118,39 @@ Required test categories are unit, e2e and mutation; genuinely inapplicable cate
 Commit durable `features/<ID>/evidence/*.json` and STATE.json as appropriate. Add `.agents/.harness-state/` and `.agents/.my-sdd-backups/` to project gitignore (volatile metadata and backups; installer does not edit your gitignore).
 
 The token estimator is approximate (UTF-8 bytes/3 with framing overhead), not a model tokenizer. Source fingerprints cover explicit source_paths (default entire project except common generated/volatile paths, secrets named .env*, and symlinked directories). The root contract, Specs and installed Harness are always included. Include relevant source, tests and other configuration. Reduce scope for large repositories; review exclusions. A receipt proves recorded command results and source consistency, not semantic completeness or cryptographic attestation. A coding agent with unrestricted filesystem/shell access can bypass or forge local controls; enforce review, protected CI, isolated execution and trusted policies externally. The CLI never controls other agents' tool interfaces automatically.
+
+## Regras de negócio
+
+A adoção é opcional. Copie BUSINESS_RULES.template.md para .agents/specs/BUSINESS_RULES.md.
+Use um título de nível 2 por regra, seguido de Revision (inteiro positivo), Status
+(draft ou approved) e Risk (low, medium, high ou critical), nessa ordem. Mantenha
+o texto normativo dentro da seção. Em SPEC.md, use um título exato e uma linha de vínculos.
+
+```markdown
+## REQ-AREA-001
+Business-Rules: BR-AREA-001 BR-AREA-002
+```
+
+O contexto por requisito inclui só as regras vinculadas. Pedir explicitamente
+--spec BUSINESS_RULES.md inclui o catálogo completo. Teste na raiz do my-SDD.
+
+```sh
+python .agents/harness/harness.py index
+python .agents/harness/harness.py rules validate
+python .agents/harness/harness.py rules impact --rule BR-SDD-001
+python .agents/harness/harness.py context --feature MYSDD-005 --requirement REQ-RULE-001 --phase verification --emit
+python .agents/harness/harness.py rules coverage
+python .agents/harness/harness.py rules stale
+```
+
+O vínculo aponta para a regra vigente. O recibo registra a revisão e o hash observados.
+Coverage mede vínculos e recibos por regra, sem inferir cobertura de linhas ou suficiência
+dos testes. Stale retorna 1 quando há evidência desatualizada em requisito verificado.
+Atualize a revisão ao mudar a regra. Reabra os requisitos afetados via transition,
+reconcilie implementação e testes, preencha o [relatório](../skills/verification/assets/VERIFICATION_REPORT.md)
+e execute verify com os comandos de aceite do projeto. Regras em rascunho não podem ser vinculadas.
+
+Para repetir verificações históricas sem mudar regras, verify aceita --recheck com
+--trust-project-tools. A opção exige recibo anterior válido e repete todos os comandos.
+Uma falha conserva o último recibo válido e retorna erro. A auditoria --strict --fresh
+também exige a árvore atual. Revisões são declarações locais, sem autenticação de identidade.

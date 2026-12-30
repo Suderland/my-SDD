@@ -30,6 +30,12 @@
       "title": "Stacks e ferramentas",
       "phase": "Evolução integrada",
       "release": "0.6.0"
+    },
+    {
+      "id": "S06",
+      "title": "Regras e verificação",
+      "phase": "Qualidade",
+      "release": "0.7.0"
     }
   ],
   "items": [
@@ -121,6 +127,17 @@
       "points": 5,
       "depends": [
         "REQ-SEC-001"
+      ]
+    },
+    {
+      "id": "REQ-RULE-001",
+      "ref": "RF-SDD-10",
+      "title": "Rastreabilidade das regras",
+      "sprint": "S06",
+      "priority": "P0",
+      "points": 5,
+      "depends": [
+        "REQ-CTX-001"
       ]
     }
   ],

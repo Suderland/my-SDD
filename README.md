@@ -1,8 +1,27 @@
-# my-SDD 0.6.0
+# my-SDD 0.7.0
 
 O **my-SDD** organiza o trabalho de agentes de programação a partir de requisitos verificáveis. Em *Spec-Driven Development* (SDD), a equipe registra o comportamento esperado e os critérios de aceite antes da implementação. O **Development Harness** é o programa Python que seleciona documentos, controla transições, executa testes configurados e registra o resultado.
 
 Imagine um pedido de correção de autorização. O agente precisa reproduzir a falha e provar que um usuário não consegue alterar os dados de outro. O my-SDD preserva a rota de correção de bug, acrescenta a referência de autorização e exige uma verificação de segurança para concluir o requisito.
+
+## Responsabilidade de cada documento
+
+| Documento | Responsabilidade |
+|---|---|
+| AGENTS.md | Orienta o agente, define prioridades e limites de atuação. |
+| PRODUCT.md | Define público, problema, escopo e resultados esperados do produto. |
+| BUSINESS_RULES.md | Centraliza decisões de comportamento por ID, revisão, situação e risco. |
+| SECURITY.md | Registra políticas e controles de segurança locais. |
+| REQUIREMENTS.md | Organiza capacidades, referências funcionais e critérios de aceite. |
+| SPEC.md | Delimita a funcionalidade e vincula requisitos às regras por ID. |
+| PLAN.md | Descreve a solução técnica, dependências, riscos e validação. |
+| TASKS.md | Divide o trabalho em tarefas rastreáveis por requisito. |
+| STATE.json | Mantém o estado e os vínculos com recibos gerados pelo Harness. |
+| HARNESS.json | Configura comandos, escopo de fontes e verificações de aceite. |
+| roadmap.json e ROADMAP.md | O primeiro organiza as entregas. O segundo apresenta o progresso gerado. |
+| verification/&lt;ID&gt;.json | Registra observações e revisões por regra antes da verificação. |
+
+As Specs do produto ficam em `.agents/specs/`. Para começar, copie os [modelos](.agents/skills/spec-lifecycle/assets/) que se aplicam ao produto. Consulte o [guia de regras](.agents/harness/README.md#regras-de-negócio) e o [exemplo do framework](.agents/specs/BUSINESS_RULES.md).
 
 ## Arquitetura
 

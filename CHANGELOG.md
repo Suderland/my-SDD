@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 · 2026-12-29
+
+- Added selective business rules, verification reports, independent review declarations and rule-level receipt checks. Existing projects opt in by linking rules in feature Specs.
+
 ## 0.6.0 · 2026-12-24
 
 - Combined context, security and stack milestones in one release. No intermediate tags required.

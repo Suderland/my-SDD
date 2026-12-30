@@ -14,7 +14,11 @@
 
 ## Requirements
 
-### REQ-<AREA>-001 — <Requirement title>
+## REQ-<AREA>-001
+
+Business-Rules: BR-AREA-001
+
+<Replace IDs with approved references or remove the line if no rule applies.>
 
 <Normative requirement statement.>
 

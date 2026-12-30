@@ -28,6 +28,9 @@ def main(argv=None):
     parser.add_argument("--root", type=Path, default=Path.cwd())
     commands = parser.add_subparsers(dest="command", required=True)
     context = commands.add_parser("context")
+    rules = commands.add_parser("rules")
+    rules.add_argument("action", choices=["validate", "impact", "coverage", "stale"])
+    rules.add_argument("--rule")
     index = commands.add_parser("index")
     index.add_argument("--check", action="store_true")
     context_args(context)
@@ -45,6 +48,7 @@ def main(argv=None):
     transition.add_argument("--approved", action="store_true", help="Declare external human approval; not identity verification")
     context_args(transition)
     gate = commands.add_parser("verify")
+    gate.add_argument("--recheck", action="store_true")
     gate.add_argument("feature")
     gate.add_argument("requirement")
     tool = commands.add_parser("tool")
@@ -59,7 +63,10 @@ def main(argv=None):
     try:
         root = args.root.resolve(strict=True)
         config = load(root)
-        if args.command == "index":
+        if args.command == "rules":
+            from rules import report
+            result = report(root, args.action, args.rule)
+        elif args.command == "index":
             result = generate(root, args.check)
         elif args.command == "context":
             manifest, documents, hit = select(root, config, kind=args.kind, task=args.task, feature=args.feature,
@@ -73,7 +80,7 @@ def main(argv=None):
                              task=args.task, approved=args.approved, reason=args.reason, skills=args.skill,
                              specs=args.spec, references=args.reference, control=args.control)
         elif args.command == "verify":
-            result = verify(root, config, args.feature, args.requirement, trusted=args.trust_project_tools)
+            result = verify(root, config, args.feature, args.requirement, trusted=args.trust_project_tools, recheck=args.recheck)
         elif args.command == "tool":
             result = run_tool(root, config, args.name, trusted=args.trust_project_tools, approved=args.approved)
         else:

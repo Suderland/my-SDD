@@ -91,7 +91,7 @@ def advance(root, config, feature, requirement, new, *, kind=None, task="", appr
         return {"feature": feature, "requirement": requirement, "status": new, "index_updated": regenerate_index(root)}
 
 
-def verify(root, config, feature, requirement, *, trusted=False):
+def verify(root, config, feature, requirement, *, trusted=False, recheck=False):
     if not trusted:
         raise HarnessError("Verification requires --trust-project-tools")
     with operation_lock(root):
@@ -99,7 +99,17 @@ def verify(root, config, feature, requirement, *, trusted=False):
         if (root / CONFIG).exists():
             load_plan(root)
         folder, state_path, state, info = feature_state(root, feature, requirement)
-        if info.get("status") != "implemented" or not info.get("workflow"):
+        from rules import evidence as rule_evidence, fingerprints, select_rules
+        selected_rules = select_rules(root, feature, requirement)
+        if recheck:
+            if info.get("status") != "verified" or not info.get("evidence"):
+                raise HarnessError("Recheck requires previously verified evidence")
+            for ref in info["evidence"]:
+                previous = check_receipt(folder, ref.removeprefix("harness:"), requirement)
+                verify_binding(folder, requirement, info, previous, config)
+                if previous.get("business_rules", {}) != fingerprints(selected_rules):
+                    raise HarnessError("Changed rules require reopening the requirement")
+        elif info.get("status") != "implemented" or not info.get("workflow"):
             raise HarnessError("Requirement must be implemented via the harness before verification")
         if not transition_allowed(config["workflows"], "implemented", "verified"):
             raise HarnessError("Workflow forbids verification")
@@ -116,6 +126,7 @@ def verify(root, config, feature, requirement, *, trusted=False):
         generate(root)  # Include new review files in the index before taking the snapshot.
         state_hash = digest(state_path.read_bytes())
         before = snapshot(root, config)
+        report_hash = rule_evidence(folder, requirement, selected_rules)
         checks = [run_tool(root, config, name, trusted=True) for name in selected]
         after = snapshot(root, config)
         passed = all(c["status"] == "passed" for c in checks) and before == after and state_hash == digest(state_path.read_bytes())
@@ -124,6 +135,9 @@ def verify(root, config, feature, requirement, *, trusted=False):
                    "state_unchanged": state_hash == digest(state_path.read_bytes()),
                    "context_id": workflow.get("context_id"), "policy_sha256": digest(canonical(config)),
                    "required_categories": required, "waivers": waived, "acceptance_tools": acceptance, "checks": checks}
+        if selected_rules:
+            receipt["business_rules"] = fingerprints(selected_rules)
+            receipt["verification_report_sha256"] = report_hash
         receipt["receipt_sha256"] = digest(canonical(receipt))
         from common import within
         rel = f'evidence/{receipt["id"]}.json'
@@ -170,6 +184,12 @@ def audit(root, config, *, strict=False, fresh=False):
                         verify_binding(folder, rid, info, receipt, config)
                         if receipt.get("snapshot_before") != receipt.get("snapshot_after") or receipt.get("state_unchanged") is not True:
                             raise HarnessError("Receipt shows source/state drift")
+                        if current:
+                            from rules import evidence as rule_evidence, fingerprints, select_rules
+                            linked = select_rules(root, folder.name, rid)
+                            if (receipt.get("business_rules", {}) != fingerprints(linked)
+                                    or receipt.get("verification_report_sha256") != rule_evidence(folder, rid, linked)):
+                                errors.append(f"{folder.name}/{rid}: outdated rule verification")
                         if current and receipt.get("snapshot_after") != current:
                             errors.append(f"{folder.name}/{rid}: historical snapshot differs from current source")
             except (HarnessError, OSError, ValueError, TypeError, KeyError) as exc:

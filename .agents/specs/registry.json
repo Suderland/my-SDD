@@ -1,6 +1,9 @@
 {
   "generator": "my-SDD index",
   "entries": {
+    "BUSINESS_RULES.md": {
+      "path": "BUSINESS_RULES.md"
+    },
     "HARNESS.json": {
       "path": "HARNESS.json"
     },
@@ -66,6 +69,24 @@
     },
     "features/MYSDD-004/security/REQ-SEC-001.json": {
       "path": "features/MYSDD-004/security/REQ-SEC-001.json"
+    },
+    "features/MYSDD-005/PLAN.md": {
+      "path": "features/MYSDD-005/PLAN.md"
+    },
+    "features/MYSDD-005/SPEC.md": {
+      "path": "features/MYSDD-005/SPEC.md"
+    },
+    "features/MYSDD-005/STATE.json": {
+      "path": "features/MYSDD-005/STATE.json",
+      "requirements": [
+        "REQ-RULE-001"
+      ]
+    },
+    "features/MYSDD-005/TASKS.md": {
+      "path": "features/MYSDD-005/TASKS.md"
+    },
+    "features/MYSDD-005/verification/REQ-RULE-001.json": {
+      "path": "features/MYSDD-005/verification/REQ-RULE-001.json"
     },
     "roadmap.json": {
       "path": "roadmap.json"

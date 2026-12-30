@@ -1,6 +1,6 @@
 {
-  "version": "0.6.0",
-  "file_count": 153,
+  "version": "0.7.0",
+  "file_count": 165,
   "files": [
     ".agents/INDEX.md",
     ".agents/harness/CONTEXT.yaml",
@@ -17,6 +17,7 @@
     ".agents/harness/planning.py",
     ".agents/harness/review.py",
     ".agents/harness/risk.py",
+    ".agents/harness/rules.py",
     ".agents/harness/telemetry.py",
     ".agents/harness/validator.py",
     ".agents/skills/INDEX.md",
@@ -54,7 +55,9 @@
     ".agents/skills/security/scripts/validate_security_report.py",
     ".agents/skills/software-design/SKILL.md",
     ".agents/skills/spec-lifecycle/SKILL.md",
+    ".agents/skills/spec-lifecycle/assets/BUSINESS_RULES.template.md",
     ".agents/skills/spec-lifecycle/assets/PLAN.template.md",
+    ".agents/skills/spec-lifecycle/assets/PRODUCT.template.md",
     ".agents/skills/spec-lifecycle/assets/SPEC.template.md",
     ".agents/skills/spec-lifecycle/assets/STATE.template.json",
     ".agents/skills/spec-lifecycle/assets/TASKS.template.md",
@@ -70,6 +73,9 @@
     ".agents/skills/testing/references/quality-gates.md",
     ".agents/skills/testing/references/unit-testing.md",
     ".agents/skills/verification/SKILL.md",
+    ".agents/skills/verification/assets/VERIFICATION_REPORT.md",
+    ".agents/skills/verification/references/VERIFICATION_MATRIX.md",
+    ".agents/specs/BUSINESS_RULES.md",
     ".agents/specs/HARNESS.json",
     ".agents/specs/SECURITY.md",
     ".agents/specs/features/MYSDD-002/PLAN.md",
@@ -87,6 +93,11 @@
     ".agents/specs/features/MYSDD-004/security/REQ-CTX-001.json",
     ".agents/specs/features/MYSDD-004/security/REQ-PACK-001.json",
     ".agents/specs/features/MYSDD-004/security/REQ-SEC-001.json",
+    ".agents/specs/features/MYSDD-005/PLAN.md",
+    ".agents/specs/features/MYSDD-005/SPEC.md",
+    ".agents/specs/features/MYSDD-005/STATE.json",
+    ".agents/specs/features/MYSDD-005/TASKS.md",
+    ".agents/specs/features/MYSDD-005/verification/REQ-RULE-001.json",
     ".agents/specs/registry.json",
     ".agents/specs/roadmap.json",
     ".github/workflows/validate.yml",
@@ -154,6 +165,7 @@
     "tests/test_my_sdd.py",
     "tests/test_planning.py",
     "tests/test_release.py",
+    "tests/test_rules.py",
     "tests/test_runtime_harness.py"
   ]
 }

@@ -72,3 +72,12 @@ The script reads `STATE.json` files and writes the generated `INDEX.md`. Do not 
 ## Executable Harness (when installed and adopted)
 
 Use the harness context/transition/verify/audit commands described in `.agents/harness/README.md`. Preserve stable requirement IDs and task links. Configure actual acceptance checks per requirement; never bypass a failed gate by editing state or receipts. After transitions, regenerate the existing index. Existing legacy evidence stays readable and can be reverified via an explicit return to in_progress.
+
+## Project rules
+Use assets/PRODUCT.template.md and assets/BUSINESS_RULES.template.md only when adopting them.
+Preserve existing project documents. Capture objective, authorized sources, scope,
+constraints, measurable acceptance, required evidence and stop conditions.
+Keep shared behavior in BUSINESS_RULES.md. Under each exact ## requirement ID add one
+Business-Rules: line of space-separated approved IDs. Run rules validate and rules impact
+before a rule change. Reconcile affected tasks and tests, reopen affected verified
+requirements through the CLI and run rules stale after verification.

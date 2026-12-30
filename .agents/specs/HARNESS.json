@@ -221,6 +221,20 @@
         "-k",
         "PackTests"
       ]
+    },
+    "rules_acceptance": {
+      "category": "acceptance",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_rules.py",
+        "-v"
+      ]
     }
   },
   "acceptance": {
@@ -258,6 +272,10 @@
     ],
     "REQ-PACK-001": [
       "PackTests",
+      "structure"
+    ],
+    "REQ-RULE-001": [
+      "rules_acceptance",
       "structure"
     ]
   },

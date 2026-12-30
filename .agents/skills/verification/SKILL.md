@@ -39,3 +39,24 @@ Completion requires observed evidence.
 - When a required check cannot run, report the limitation and residual risk explicitly.
 
 If the project uses the Development Harness, use its evidence gate for persisted requirements and audit receipts in CI. Configure meaningful acceptance commands, not always-passing placeholders. Inspect source scope, existing waivers and checks before declaring trust; a successful receipt is not a substitute for review of the actual acceptance criteria.
+
+## Behavioral verification
+
+1. Default to verification only for audits. Before reading implementation details,
+   derive expected outcomes from approved linked rules and acceptance examples.
+   Stop on contradictions. Do not change expectations to match the code.
+2. Confirm the environment and dependency identities. Use only authorized local or
+   test resources. Reuse matching services. Isolate migrations, seeds and writes.
+   Track resources and clean up only what you created, even on failure.
+3. Exercise the built product at its public boundary. Observe output, persisted state
+   and side effects. Use references/VERIFICATION_MATRIX.md as needed. For docs-only
+   changes check links and examples instead. Report inapplicable checks with reasons.
+4. For high or critical risk obtain an independent check from a distinct reviewer
+   deriving expectations before inspecting the implementation. Critical changes also
+   require recorded human approval. If unavailable, report BLOCKED.
+5. Correct root causes only when authorized. Add a regression test, repeat affected
+   checks, then the required suite. Default to two correction cycles. Stop earlier
+   if scope, access or business decisions are unresolved.
+6. Report PASS, FAIL, BLOCKED or NOT_APPLICABLE per check. Include omissions, residual
+   risks, reproduction and cleanup. For linked rules use assets/VERIFICATION_REPORT.md.
+   A report is a declaration. Only the Harness can issue a verified receipt.

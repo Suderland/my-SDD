@@ -1,6 +1,6 @@
 # my-SDD | Requisitos do framework
 
-Versão 0.6.0 · [Acompanhamento](ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md)
+Versão 0.7.0 · [Acompanhamento](ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md)
 
 **Objetivo.** Um mantenedor instala práticas de engenharia reutilizáveis. Um agente carrega o contexto necessário, executa uma tarefa e entrega evidência verificável. Um revisor consegue identificar a regra, a implementação a validar e o teste responsável pelo aceite. As regras de negócio pertencem a cada projeto.
 
@@ -107,3 +107,7 @@ sequenceDiagram
 - O plano não armazena senhas, saídas de testes nem conteúdo do usuário. Motivos de bloqueio aparecem no Git, portanto use apenas identificadores e descrições não sensíveis.
 - A verificação local depende de comandos confiáveis. Revisão por pares e execução em CI continuam necessárias. Recibos históricos documentam uma versão. A opção `--fresh` exige que todos correspondam à árvore atual.
 - A v0.2 introduziu o Harness e os pacotes para IA. A v0.3 acrescenta planejamento opcional e a validação de rastreabilidade.
+
+### RF-SDD-10
+
+**Regras por requisito** · REQ-RULE-001. Validar vínculos e revisões, recortar contexto, registrar hashes e sinalizar mudanças pelo CLI. Manter compatibilidade com projetos sem regras. [Spec](.agents/specs/features/MYSDD-005/SPEC.md).
