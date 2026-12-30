@@ -74,3 +74,9 @@ In grill-me mode, explore as applicable:
 11. acceptance criteria.
 
 Do not turn deep discovery into an unbounded questionnaire. Prioritize consequential decisions.
+
+A leading stage prefix may accompany the interview mode in either order. Use
+product-discovery for value and viability, business-rules for domain decisions
+and design-engineering for interaction decisions when installed. Reuse established
+answers across stages. Request approval only for unresolved consequential decisions
+or where the project requires it.

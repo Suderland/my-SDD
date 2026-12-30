@@ -264,6 +264,20 @@
         "-k",
         "test_prompt_and_privacy"
       ]
+    },
+    "product_acceptance": {
+      "category": "acceptance",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_product.py",
+        "-v"
+      ]
     }
   },
   "acceptance": {
@@ -309,6 +323,14 @@
     ],
     "REQ-DISC-001": [
       "discovery_acceptance",
+      "structure"
+    ],
+    "REQ-PRODUCT-001": [
+      "product_acceptance",
+      "structure"
+    ],
+    "REQ-READY-001": [
+      "product_acceptance",
       "structure"
     ]
   },

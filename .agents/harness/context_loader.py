@@ -81,6 +81,10 @@ def discovery_mode(task, mode, uncertainty, route):
 def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(), references=(), budget=None,
            phase="full", requirement=None, control=(), known=(), mode="auto", uncertainty=None):
     settings = config["context"]
+    from readiness import STAGES, prefixes, sections, field, read
+    stage, prefix_mode = prefixes(task)
+    if mode == "auto" and prefix_mode:
+        mode = prefix_mode
     kind = kind or classify(task)
     if kind not in settings["routing"]:
         raise HarnessError(f"Unknown task kind: {kind}")
@@ -116,6 +120,26 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
         linked = select_rules(root, fid, requirement)
         if linked:
             paths.append(DOCUMENT)
+    product = ".agents/specs/PRODUCT.md"
+    scoped_product = None
+    if stage in ("start-project", "product-discovery", "business-rules", "design-engineering", "prototype"):
+        if within(root, product, must_exist=False).is_file():
+            paths.append(product)
+    if stage in ("design-engineering", "prototype"):
+        if within(root, ".agents/specs/ux/UX.md", must_exist=False).is_file():
+            paths.append(".agents/specs/ux/UX.md")
+    if feature and requirement and (root / ".agents/specs/READINESS.json").is_file():
+        _, blocks = sections(read(root, f"features/{fid}/SPEC.md"))
+        block = blocks.get(requirement, "")
+        objective = field(block, "Objective")
+        if objective and "PRODUCT.md" not in specs:
+            header, goals = sections(read(root, "PRODUCT.md"))
+            if objective not in goals:
+                raise HarnessError("Missing linked product objective")
+            paths.append(product)
+            scoped_product = header + "## " + objective + "\n" + goals[objective]
+        for j in field(block, "Journey").split():
+            paths.append(f".agents/specs/ux/journeys/{valid_id(j)}.md")
     for spec in specs:
         path = Path(spec)
         if path.is_absolute() or ".." in path.parts or path.suffix.lower() not in {".md", ".json", ".yaml"}:
@@ -126,6 +150,10 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
         core = {"requirements-discovery", "spec-lifecycle", "architecture", "testing", "verification",
                 "debugging", "software-design", "code-quality"}
         route = [k for k in route if k in phase_skills or (phase != "discovery" and k not in core)]
+    if stage:
+        route = [*route, STAGES[stage]]
+        if stage in ("start-project", "product-discovery", "business-rules", "design-engineering"):
+            route.append("requirements-discovery")
     chosen = discovery_mode(task, mode, uncertainty, [*route, *skills])
     if chosen == "direct":
         route = [s for s in route if s != "requirements-discovery"]
@@ -170,6 +198,9 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
             content = raw.decode("utf-8")
         except UnicodeError as exc:
             raise HarnessError(f"Context file is not UTF-8: {rel}") from exc
+        if rel == product and scoped_product is not None:
+            content = scoped_product
+            raw = content.encode()
         if rel == DOCUMENT and linked and "BUSINESS_RULES.md" not in specs:
             content = "\n".join(row["text"] for row in linked.values())
             raw = content.encode()
@@ -202,6 +233,8 @@ def select(root, config, *, kind=None, task="", feature=None, specs=(), skills=(
                 "budget_tokens": limit, "estimated_tokens": total, "token_estimate": "UTF-8 bytes/3 approximate"}
     if linked:
         manifest["business_rules"] = fingerprints(linked)
+    if stage:
+        manifest["stage"] = stage
     manifest["id"] = digest(canonical(manifest))
     cache = within(root, f'.agents/.harness-state/context-cache/{manifest["id"]}.json', must_exist=False)
     hit = cache.exists()

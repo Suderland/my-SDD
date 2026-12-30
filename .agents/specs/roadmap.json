@@ -42,6 +42,18 @@
       "title": "Descoberta proporcional",
       "phase": "Qualidade",
       "release": "0.8.0"
+    },
+    {
+      "id": "S08",
+      "title": "Produto e experiência",
+      "phase": "Produto",
+      "release": "0.9.0"
+    },
+    {
+      "id": "S09",
+      "title": "Prontidão e impacto",
+      "phase": "Produto",
+      "release": "1.0.0"
     }
   ],
   "items": [
@@ -155,6 +167,28 @@
       "points": 3,
       "depends": [
         "REQ-CTX-001"
+      ]
+    },
+    {
+      "id": "REQ-PRODUCT-001",
+      "ref": "RF-SDD-12",
+      "title": "Produto e experiência",
+      "sprint": "S08",
+      "priority": "P0",
+      "points": 5,
+      "depends": [
+        "REQ-DISC-001"
+      ]
+    },
+    {
+      "id": "REQ-READY-001",
+      "ref": "RF-SDD-13",
+      "title": "Prontidão e impacto",
+      "sprint": "S09",
+      "priority": "P0",
+      "points": 5,
+      "depends": [
+        "REQ-PRODUCT-001"
       ]
     }
   ],

@@ -193,3 +193,23 @@ When .agents/specs/roadmap.json and scripts/project.py exist, consult REQUIREMEN
 Use linked approved rules as the shared behavioral contract. Run rules validate,
 impact and stale for policy changes. See verification for public-interface checks,
 risk-based review and evidence. Never approve draft rules or claim missing reviews.
+
+## 16. Product lifecycle
+
+For new projects or changed product direction, resolve the job, evidence, appetite,
+MVP and exclusions with product-discovery. Hand approved objective IDs to
+business-rules. For UI, use the optional frontend design-engineering Skill for
+journeys and disposable prototypes. Revisit rules revealed by the journey.
+Use architecture for boundaries and contracts, then spec-lifecycle for acceptance,
+plan and tasks. Apply readiness before coding. After verification and release,
+compare observations in METRICS.md against targets. Never invent approval or data.
+Limit existing projects to affected objectives, journeys and rules.
+
+Interpret one leading stage prefix plus an optional interview prefix in either order.
+Use context --task with the full request. /start-project initiates discovery and
+seeds missing documents with start (add --ui for UI). /product-discovery and
+/business-rules refine their own documents. /design-engineering maps journeys.
+/prototype builds a local preview only. /spec and /plan prepare their respective
+documents. /verify follows verification. /resume consults the resume command and
+project.py next when installed. Prefixes select context only. Perform the requested
+stage, not later stages unless authorized. Preserve all applicable controls.

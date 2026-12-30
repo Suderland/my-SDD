@@ -1,0 +1,26 @@
+{
+  "feature": "MYSDD-008",
+  "name": "Prontidão e impacto",
+  "stage": "delivery",
+  "requirements": {
+    "REQ-READY-001": {
+      "status": "verified",
+      "tasks": [
+        "T-9"
+      ],
+      "evidence": [
+        "harness:evidence/4eb2f3b2bc794c0abedb4b96ca1c1ffd.json"
+      ],
+      "workflow": {
+        "discovery_mode": "clarify",
+        "scoped_risk": true,
+        "controls": [],
+        "kind": "new_feature",
+        "context_id": "ca2e28a343c955d9a3bdeda6f9228c3af97ebae0d06260d84bd65c2058cf0f91",
+        "approval_declared": true
+      },
+      "blocked_by": null
+    }
+  },
+  "updated_at": "2026-12-30T03:19:09.525404+00:00"
+}

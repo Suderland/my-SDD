@@ -6,6 +6,11 @@
       "description": "Guides system architecture using Clean Architecture, Hexagonal Architecture, DDD, modular boundaries and dependency direction. Use for service/module decomposition, domain boundaries, integration seams, architectural refactors, cross-cutting dependencies, or deciding where responsibilities belong.",
       "requires": []
     },
+    "business-rules": {
+      "path": ".agents/skills/business-rules/SKILL.md",
+      "description": "Discover and reconcile domain invariants, exceptions, calculations, decisions and transitions. Map approved rule IDs to journeys, requirements and tests.",
+      "requires": []
+    },
     "code-quality": {
       "path": ".agents/skills/code-quality/SKILL.md",
       "description": "Reviews and improves code quality through maintainability, correctness, refactoring, duplication, complexity, naming, dependency hygiene and diff-focused review. Use for code review, refactoring, cleanup, maintainability problems, or before integrating broad changes.",
@@ -24,6 +29,11 @@
     "documentation": {
       "path": ".agents/skills/documentation/SKILL.md",
       "description": "Creates and updates durable technical documentation that explains system contracts, decisions, operations and developer workflows without duplicating obvious code. Use when behavior, architecture, APIs, setup, operations, migrations or non-obvious decisions change.",
+      "requires": []
+    },
+    "product-discovery": {
+      "path": ".agents/skills/product-discovery/SKILL.md",
+      "description": "Frame a new product, MVP or substantial change before implementation. Use evidence, scoped experiments, appetite, exclusions and measurable user outcomes.",
       "requires": []
     },
     "requirements-discovery": {

@@ -1,16 +1,184 @@
-# my-SDD 0.8.0
+# my-SDD 1.0.0
 
-O **my-SDD** organiza o trabalho de agentes de programação a partir de requisitos verificáveis. Em *Spec-Driven Development* (SDD), a equipe registra o comportamento esperado e os critérios de aceite antes da implementação. O **Development Harness** é o programa Python que seleciona documentos, controla transições, executa testes configurados e registra o resultado.
+O my-SDD ajuda um agente a transformar uma ideia em uma entrega verificável. A equipe define o problema, registra regras, desenha a experiência quando necessário e especifica o comportamento antes da implementação. O Harness seleciona o contexto, verifica a prontidão, executa os testes configurados e registra evidências.
 
-Imagine um pedido de correção de autorização. O agente precisa reproduzir a falha e provar que um usuário não consegue alterar os dados de outro. O my-SDD preserva a rota de correção de bug, acrescenta a referência de autorização e exige uma verificação de segurança para concluir o requisito.
+[Começar um projeto](#primeiro-projeto) · [Arquitetura](#arquitetura-do-produto-à-entrega) · [Comandos de conversa](#comandos-de-etapa) · [Prontidão](#prontidão-e-impacto) · [Referência completa](#referência-de-comandos) · [Migrar](#migração-da-versão-08)
 
-[Consultar todos os comandos](#referência-de-comandos) · [Instalar o my-SDD](#início-rápido) · [Executar uma entrega](#como-executar-uma-entrega)
+## Primeiro projeto
+
+Na raiz do clone do my-SDD, instale o núcleo e os pacotes que o produto precisa. O núcleo usa Python 3.10+ e a biblioteca padrão. Este exemplo cria um projeto web com planejamento.
+
+```sh
+python scripts/my_sdd.py init ../meu-produto --frontend --planning
+cd ../meu-produto
+python .agents/harness/harness.py start --ui
+python .agents/harness/harness.py resume
+```
+
+Abra a pasta criada no editor e peça ao agente que leia o AGENTS.md. Um primeiro pedido possível é `/start-project /grill-me Quero ajudar pequenos comerciantes a conferir pedidos duplicados. Comece pelas evidências do problema e pelo limite de investimento.`
+
+O primeiro diagnóstico deve indicar pendências. Os arquivos contêm rascunhos. Para uma API, biblioteca ou pipeline sem telas, omita `--frontend` e use `start` sem `--ui`. O planejamento é opcional. O instalador prepara as competências e o comando `start` cria os documentos ausentes. Nenhum deles chama um modelo de IA.
+
+## Arquitetura do produto à entrega
+
+```mermaid
+flowchart TD
+    A["Ideia ou mudança"] --> B["Product Discovery · PRODUCT.md"]
+    B --> C["Regras de negócio · BUSINESS_RULES.md"]
+    C --> D{"Há interação visual?"}
+    D -->|Sim| E["Design Engineering · jornadas e protótipo"]
+    E -->|Regra descoberta| C
+    D -->|Não| F["Arquitetura, decisões e contratos"]
+    E -->|Jornada revisada| F
+    F --> G["SPEC.md · critérios e vínculos"]
+    G --> H["PLAN.md e TASKS.md"]
+    H --> I{"Prontidão do requisito"}
+    I -->|Pendências| G
+    I -->|Pronto| J["TDD e implementação"]
+    J --> K{"Verificação e aceite"}
+    K -->|Falha| J
+    K -->|Sucesso| L["Recibo, estado e entrega"]
+    L --> M["Métricas observadas e feedback"]
+    M -->|Reavaliar hipótese| B
+```
+
+Uma equipe pode voltar à etapa que originou a dúvida. Um protótipo pode revelar um limite ausente. Um experimento pode justificar encerrar a ideia antes de escrever código. Em correções com resultado já conhecido, consulte os artefatos afetados e siga direto para o teste de regressão.
+
+### Decisões de cada etapa
+
+| Etapa | Pergunta e entrega | Critério para avançar |
+|---|---|---|
+| [Product Discovery](.agents/skills/product-discovery/SKILL.md) | Quem enfrenta o problema, que alternativa usa e quanto vale investir? Registre público, comprador, papéis, hipótese, MVP, exclusões, prazo e custo. | Objetivo observável, fonte, teste da hipótese e decisão registrada. |
+| [Regras](.agents/skills/business-rules/SKILL.md) | Quais limites, exceções, permissões, cálculos e transições governam o comportamento? Use a [tabela de decisão](.agents/skills/business-rules/assets/DECISION_TABLE.template.md). | IDs estáveis, exemplos de fronteira e regras aprovadas. |
+| [Design Engineering](packs/frontend/skills/design-engineering/SKILL.md) | Como o usuário entra, escolhe, conclui e se recupera de um erro? | Jornada revisada, estados de tela e referência ao protótipo ou dispensa justificada. |
+| Arquitetura e SDD | Quais limites, contratos, decisões técnicas, dependências e testes sustentam a entrega? | SPEC vinculada, plano, tarefas, estado inicial e comandos de aceite. |
+| Implementação e verificação | Qual comportamento foi demonstrado? | Testes, uso real, observações e recibo do Harness. |
+| Feedback | Qual foi o efeito depois da entrega? | Compare coorte, janela e resultado com a meta. Registre a fonte e decida se continua, ajusta ou encerra. |
+
+### Comandos de etapa
+
+Use **uma etapa** e, opcionalmente, **um modo de entrevista** no início da mensagem, em qualquer ordem. No terminal passe a mensagem inteira em `context --task`. A resposta inclui `manifest.stage`, `manifest.discovery_mode` e as Skills. A escolha de uma etapa pelo seletor não executa ferramentas nem altera os estados de entrega.
+
+| Pedido no chat | Ação esperada do agente |
+|---|---|
+| `/start-project /grill-me Quero criar um produto de conciliação.` | Identificar o tipo de projeto, iniciar documentos ausentes e entrevistar antes de implementar. |
+| `/product-discovery /clarify Revise o MVP e a hipótese de preço.` | Refinar problema, evidências, alternativas, métrica, limite de investimento e exclusões. |
+| `/business-rules Modele duplicidades e cancelamentos.` | Consolidar invariantes, exceções e exemplos por ID. |
+| `/design-engineering Desenhe a jornada de importação.` | Definir navegação, estados, componentes, responsividade e acessibilidade. Requer frontend. |
+| `/prototype Crie uma prévia navegável com dados fictícios.` | Adaptar o HTML local e revisar a interação antes da implementação. Requer frontend. |
+| `/spec Especifique a conferência do lote.` | Redigir a SPEC com vínculos e critérios de aceite. |
+| `/plan Planeje a entrega em tarefas testáveis.` | Planejar arquitetura, riscos, sequência, testes e reversão. |
+| `/verify Confira o requisito e liste o que ficou sem teste.` | Exercitar o comportamento, executar verificações autorizadas e relatar evidências. |
+| `/resume Retome a primeira decisão pendente.` | Consultar arquivos e estados, apontar impedimentos e escolher o próximo passo. |
+
+```sh
+python .agents/harness/harness.py context --task "/start-project /grill-me Criar um produto" --emit
+python .agents/harness/harness.py context --task "/clarify /business-rules Conferir duplicidade"
+python .agents/harness/harness.py context --task "/design-engineering Desenhar jornada" --phase discovery --emit
+```
+
+### Prontidão e impacto
+
+Na raiz do projeto instalado, use os comandos abaixo. Substitua `F001`, `REQ-001` e os IDs de exemplo pelos valores do produto.
+
+| Comando | Resultado |
+|---|---|
+| `python .agents/harness/harness.py start` | Cria produto, regras, métricas e política de prontidão ausentes. Preserva arquivos existentes e atualiza os índices. |
+| `python .agents/harness/harness.py start --ui` | Acrescenta a estrutura visual opcional do pacote frontend. |
+| `python .agents/harness/harness.py start --enforce` | Ativa controles obrigatórios. Pode ser combinado com `--ui`. Execuções posteriores sem a opção mantêm a política. |
+| `python .agents/harness/harness.py readiness` | Diagnóstico geral, equivalente a `readiness all`. |
+| `python .agents/harness/harness.py readiness product` | Confere campos de produto, objetivos, aprovação declarada e bloqueios. |
+| `python .agents/harness/harness.py readiness rules` | Confere regras aprovadas, exemplos, exceções e vínculos a regras ausentes ou em rascunho. |
+| `python .agents/harness/harness.py readiness ux` | Verifica experiência e jornadas. Retorna `SKIPPED` para projetos sem UI. |
+| `python .agents/harness/harness.py readiness spec --feature F001 --requirement REQ-001` | Verifica a etapa da SPEC, incluindo aceite registrado, vínculos, testes planejados e dependências. |
+| `python .agents/harness/harness.py readiness --feature F001 --requirement REQ-001` | Executa as quatro etapas no escopo selecionado. Uma jornada em rascunho de outro requisito não bloqueia esta avaliação. |
+| `python .agents/harness/harness.py impact OBJ-001` | Lista jornadas e requisitos afetados pelo objetivo. Aceita também `J-001` ou `BR-AREA-001`. |
+| `python .agents/harness/harness.py resume` | Mostra pendências, requisitos abertos e próximo passo sugerido. Também aceita `--feature F001 --requirement REQ-001`. |
+
+`readiness` retorna 0 quando pronto, 1 quando bloqueado e 2 para erro de entrada ou configuração. Leia `checks`, `blockers` e `next_stage`. Uma etapa isolada avalia só seus critérios. Use o diagnóstico completo antes de executar. `resume` é uma consulta, mesmo com bloqueios. Use `project.py next` para a prioridade da sprint.
+
+A política fica em `.agents/specs/READINESS.json`. Os dois campos são booleanos. Por padrão `{"ui": false, "enforce": false}`. Com `enforce` ativo, o Harness confere a prontidão ao iniciar ou retomar, ao marcar `implemented` e ao executar `verify`, inclusive com `--recheck`. O registro de impedimento continua disponível. Para mudar uma política existente, revise o arquivo no projeto e registre a decisão no Git.
+
+### Como preencher os documentos
+
+Use os nomes dos campos dos modelos em inglês e redija os valores no idioma do produto. Mantenha cada campo em uma linha, uma vez por seção. Remova marcadores de exemplo. Os arquivos ficam em `.agents/specs/`.
+
+1. No [modelo de produto](.agents/skills/product-discovery/assets/PRODUCT.template.md), use um título de nível 2 por objetivo, como `## OBJ-001`. Marque afirmações como `FACT` com fonte, `HYPOTHESIS`, `ASSUMPTION`, `DECISION`, `CONSTRAINT` ou `OPEN_QUESTION`. Registre a linha de base como `unknown` se precisar medi-la. Declare `Approval: approved by Nome` somente após revisão real. Use `Blockers: none` quando não houver pendências impeditivas.
+2. No [catálogo de regras](.agents/skills/spec-lifecycle/assets/BUSINESS_RULES.template.md), registre `Revision`, `Status`, `Risk`, comportamento, `Exceptions` e `Examples`. Conserve propostas em `draft`. Para um produto sem regras aplicáveis, registre `No-Rules: motivo` no cabeçalho do produto. Use o mesmo campo na SPEC ou jornada dispensada em lugar de `Business-Rules`.
+3. Em projetos visuais, preencha `ux/UX.md` e [uma jornada](packs/frontend/skills/design-engineering/assets/JOURNEY.template.md) por arquivo, como `ux/journeys/J-001.md`. Use `Review: approved by Nome` após revisão. Informe o caminho relativo em `Prototype` ou `Prototype: skip motivo` se dispensado.
+4. Em `features/F001/`, preencha os [modelos de SPEC, PLAN, TASKS e STATE](.agents/skills/spec-lifecycle/assets/). Integre o [bloco de prontidão](.agents/skills/spec-lifecycle/assets/READY.template.md) em cada seção de requisito. Associe tarefas ao estado inicial e configure os testes específicos em `HARNESS.json`. Com planejamento, atualize também os vínculos em `REQUIREMENTS.md` e `roadmap.json`.
+5. Após entregar, registre em `METRICS.md` a data, versão, objetivo, resultado, fonte e próxima decisão. O agente deve consultar medições reais. O Harness não coleta dados de uso.
+
+Exemplo de trecho de SPEC para uma importação. A jornada deve apontar para o mesmo objetivo e suas regras devem estar incluídas na seção. Separe múltiplos IDs de regras, jornadas e dependências por espaços. Em `Requires`, use `none` ou referências como `F002/REQ-004` já verificadas. Em um projeto visual, um requisito sem interface pode usar `No-UI: motivo` em vez de `Journey`.
+
+```markdown
+## REQ-001
+Objective: OBJ-001
+Business-Rules: BR-IMPORT-001
+Journey: J-001
+Scope: Conferir o lote antes de gravar.
+Exclusions: Sincronização automática.
+Acceptance: Repetir o mesmo lote mantém o saldo e o total de registros.
+Requires: none
+Contracts: POST /imports com chave de idempotência.
+Tests: Repetição, interrupção e arquivo inválido.
+Risks: Validar origem e limitar o tamanho do arquivo.
+Blockers: none
+```
+
+```mermaid
+flowchart TD
+    O["OBJ-001 · reduzir retrabalho"] --> J["J-001 · conferir lote"]
+    O --> R["REQ-001 · importar"]
+    B["BR-IMPORT-001 · idempotência"] --> J
+    B --> R
+    J --> R
+    R --> T["Teste de reimportação"]
+    T --> E["Relatório e recibo"]
+    E --> M["Métrica observada"]
+    M --> O
+```
+
+O diagnóstico identifica inconsistências estruturais e referências inválidas. A equipe ainda precisa avaliar se a hipótese é verdadeira, se as regras são coerentes, se o teste é suficiente e se a interface é utilizável. As aprovações são declarações locais, sem autenticação de identidade.
+
+### Protótipo e revisão visual
+
+O pacote frontend inclui uma [prévia de importação](packs/frontend/skills/design-engineering/assets/prototype.html) com erro, recuperação e confirmação. Abra `.agents/specs/ux/prototypes/index.html` localmente após `start --ui`. Adapte a tela à jornada com dados fictícios. Revise teclado, foco, leitura de mensagens, contraste, zoom, movimento e responsividade, com WCAG 2.2 AA como meta.
+
+O script opcional abaixo usa Playwright e Chromium. Execute em ambiente de testes com HTML confiável. Pode-se apontar `CHROMIUM_PATH` para um navegador já instalado.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python .agents/skills/design-engineering/scripts/visual_check.py .agents/specs/ux/prototypes/index.html
+```
+
+As capturas de 360, 768 e 1440 px ficam em `.agents/.harness-state/visual/index/`. O script verifica largura, título, região principal, atributos alternativos e erros de página. Após revisão, copie as imagens aprovadas para uma pasta separada. Para comparar, repita o comando com `--baseline caminho/da/pasta`. A comparação binária exige navegador, fontes e ambiente equivalentes. Não certifica acessibilidade.
+
+Use `ux/ASSETS.md` para relacionar frames e versões do Figma aos componentes, variáveis e tokens CSS. Registre o briefing, a origem, os direitos, a revisão e o destino de cada imagem. Para importar variáveis, informe o frame e a versão ao agente com o conector Figma disponível ou forneça a exportação. O agente normaliza os valores em [ux/visual.json](packs/frontend/skills/design-engineering/assets/visual.template.json). Os tokens devem ser cores hexadecimais de 6 ou 8 dígitos ou medidas numéricas sem unidade, em px, rem, em ou %. Confira a prévia antes de integrar o CSS.
+
+```sh
+python .agents/skills/design-engineering/scripts/visual_assets.py tokens .agents/specs/ux/visual.json
+python .agents/skills/design-engineering/scripts/visual_assets.py queue .agents/specs/ux/visual.json
+```
+
+O primeiro comando imprime CSS. O segundo prepara uma fila JSON e recusa IDs duplicados, campos incompletos ou pedidos sem aprovação. A recusa do exemplo inicial é intencional. Preencha cada briefing, indique origem e direitos e confirme a autorização antes de marcar `approved`. Quando solicitado, o agente usa a ferramenta de imagens disponível para criar uma amostra e aguarda revisão antes do lote. Sem conector, o fluxo permanece local. Nenhum dos scripts envia dados externos. Os tokens do protótipo são exemplos. A aplicação mantém sua fonte canônica.
+
+### Migração da versão 0.8
+
+No clone atualizado, rode `python scripts/my_sdd.py update ../meu-produto`. Acrescente `--frontend` se precisar das jornadas. Confira conflitos antes de substituir arquivos. Um projeto legado permanece sem bloqueio adicional até a adesão explícita.
+
+Na raiz do produto, execute `start` ou `start --ui`, confira os arquivos preservados e adapte os campos gradualmente. O formato de produto passou a usar objetivos com ID. Títulos antigos de nível 2 precisam ser ajustados antes de ativar a política. Consulte `readiness` por requisito, resolva pendências e só então use `start --enforce`. Revalide recibos quando a árvore mudar. O marco 0.9 de descoberta e design está incluído na entrega 1.0, sem instalação intermediária.
+
 
 ## Responsabilidade de cada documento
 
 | Documento | Responsabilidade |
 |---|---|
 | AGENTS.md | Orienta o agente, define prioridades e limites de atuação. |
+| READINESS.json | Controla a inclusão da etapa visual e o bloqueio por prontidão. |
+| METRICS.md | Registra resultados e decisões após a entrega. |
+| ux/UX.md, ux/journeys/ e ux/ASSETS.md | Organizam a interação, jornadas e recursos visuais opcionais. |
 | PRODUCT.md | Define público, problema, escopo e resultados esperados do produto. |
 | BUSINESS_RULES.md | Centraliza decisões de comportamento por ID, revisão, situação e risco. |
 | SECURITY.md | Registra políticas e controles de segurança locais. |
@@ -25,7 +193,7 @@ Imagine um pedido de correção de autorização. O agente precisa reproduzir a 
 
 As Specs do produto ficam em `.agents/specs/`. Para começar, copie os [modelos](.agents/skills/spec-lifecycle/assets/) que se aplicam ao produto. Consulte o [guia de regras](.agents/harness/README.md#regras-de-negócio) e o [exemplo do framework](.agents/specs/BUSINESS_RULES.md).
 
-## Arquitetura
+## Arquitetura do Harness
 
 ```mermaid
 flowchart TD
@@ -81,12 +249,12 @@ O seletor lê os metadados das Skills localmente. Só devolve os corpos dos docu
 <!-- benchmark-start -->
 | Tarefa | Todas as Skills do núcleo | Seleção por tipo | Redução por tipo | Apenas fase de implementação |
 |---|---:|---:|---:|---:|
-| Correção de bug | 12193 | 6250 | 48,7% | 5141 |
-| Nova funcionalidade | 12193 | 8967 | 26,5% | 4653 |
-| Documentação | 12193 | 4793 | 60,7% | 3684 |
+| Correção de bug | 13819 | 6827 | 50,6% | 5619 |
+| Nova funcionalidade | 13819 | 9777 | 29,2% | 5131 |
+| Documentação | 13819 | 5370 | 61,1% | 4162 |
 <!-- benchmark-end -->
 
-Reproduza com `python scripts/context_benchmark.py` na raiz do framework. A base inclui o contrato, o índice de progresso e os 11 arquivos SKILL.md do núcleo. A mesma tarefa é comparada sem uma feature, sem riscos adicionais e sem reaproveitar hashes. A última coluna mede apenas uma fase. Somar chamadas de várias fases sem reaproveitamento pode aumentar o total.
+Reproduza com `python scripts/context_benchmark.py` na raiz do framework. A base inclui o contrato, o índice de progresso e os 13 arquivos SKILL.md do núcleo. A mesma tarefa é comparada sem uma feature, sem riscos adicionais e sem reaproveitar hashes. A última coluna mede apenas uma fase. Somar chamadas de várias fases sem reaproveitamento pode aumentar o total.
 
 O cálculo usa bytes UTF-8, caminho e 32 bytes de margem por documento, divididos por três e arredondados para cima. São estimativas do conteúdo selecionado. A saída JSON, o código, o histórico da conversa, as ferramentas e o tokenizer do modelo mudam o custo real. O CLI não intercepta leituras do editor nem remove conteúdo já enviado.
 
@@ -197,6 +365,7 @@ Use Python 3.10 ou superior. Os [modos de entrevista](#como-escolher-o-nível-de
 
 | Quero… | Onde começar |
 |---|---|
+| Iniciar ou retomar o produto, conferir vínculos e prontidão | [Prontidão e impacto](#prontidão-e-impacto) |
 | Pedir uma entrevista ou ir direto à implementação | [Modos de entrevista](#como-escolher-o-nível-de-entrevista) |
 | Instalar, consultar ou atualizar o framework | [Instalador](#instalador) |
 | Escolher tarefa e consultar impedimentos | [Planejamento e sprints](#planejamento-e-sprints) |
@@ -210,7 +379,7 @@ Use Python 3.10 ou superior. Os [modos de entrevista](#como-escolher-o-nível-de
 
 ### Como conduzir a conversa
 
-Só `/direct`, `/clarify` e `/grill-me` são prefixos reconhecidos pelo seletor. Para voltar à escolha automática, omita o prefixo e use `--mode auto` no terminal. Durante uma entrevista, você também pode dar instruções em linguagem natural. Elas dependem do agente e do contexto disponível.
+Combine um dos [comandos de etapa](#comandos-de-etapa) com `/direct`, `/clarify` ou `/grill-me`. Para voltar à escolha automática, omita o prefixo e use `--mode auto` no terminal. Durante uma entrevista, você também pode dar instruções em linguagem natural. Elas dependem do agente e do contexto disponível.
 
 | Pedido no chat | Intenção |
 |---|---|
@@ -257,7 +426,7 @@ Disponível com `--planning`. Para saber o que implementar, comece por `next`. S
 
 ### Contexto e opções
 
-O Harness oferece `context`, `index`, `rules`, `transition`, `verify`, `tool` e `audit`. Use `--help` após o subcomando para consultar a sintaxe. A opção global `--root` vem **antes** do subcomando.
+O Harness oferece `start`, `readiness`, `impact`, `resume`, `context`, `index`, `rules`, `transition`, `verify`, `tool` e `audit`. Use `--help` após o subcomando para consultar a sintaxe. A opção global `--root` vem **antes** do subcomando.
 
 ```sh
 python .agents/harness/harness.py --help
@@ -271,7 +440,7 @@ python .agents/harness/harness.py context --kind bugfix --skill verification --r
 
 | Opção | Como usar |
 |---|---|
-| `--task "texto"` | Descreve a tarefa para classificar tipo e risco. Aceita os três prefixos no início do texto. O manifesto omite a descrição. |
+| `--task "texto"` | Descreve a tarefa para classificar tipo e risco. Aceita os prefixos de etapa e modo no início do texto. O manifesto omite a descrição. |
 | `--kind TIPO` | Seleciona a rota. Um tipo explícito preserva os controles de risco aplicáveis. |
 | `--mode auto` | Usa a seleção automática padrão. No chat, basta omitir o prefixo. |
 | `--mode direct`, `--mode clarify`, `--mode grill-me` | Escolhe o modo explicitamente, com prioridade sobre o prefixo. |

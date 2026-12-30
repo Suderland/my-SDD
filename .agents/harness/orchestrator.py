@@ -73,6 +73,9 @@ def advance(root, config, feature, requirement, new, *, kind=None, task="", appr
             raise HarnessError(f"Disallowed transition: {old} -> {new}")
         if new in {"blocked", "deferred", "cancelled"} and (not isinstance(reason, str) or not reason.strip()):
             raise HarnessError("Side-state transitions need --reason")
+        if new in ("in_progress", "implemented"):
+            from readiness import enforce
+            enforce(root, config, feature, requirement)
         if new == "in_progress":
             manifest, _, _ = select(root, config, kind=kind, task=task, feature=feature,
                                     skills=skills, specs=specs, references=references,
@@ -99,6 +102,8 @@ def verify(root, config, feature, requirement, *, trusted=False, recheck=False):
         if (root / CONFIG).exists():
             load_plan(root)
         folder, state_path, state, info = feature_state(root, feature, requirement)
+        from readiness import enforce
+        enforce(root, config, feature, requirement)
         from rules import evidence as rule_evidence, fingerprints, select_rules
         selected_rules = select_rules(root, feature, requirement)
         if recheck:

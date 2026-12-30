@@ -31,6 +31,16 @@ def main(argv=None):
     parser.add_argument("--root", type=Path, default=Path.cwd())
     commands = parser.add_subparsers(dest="command", required=True)
     context = commands.add_parser("context")
+    begin = commands.add_parser("start", help="Seed missing product documents")
+    begin.add_argument("--ui", action="store_true")
+    begin.add_argument("--enforce", action="store_true")
+    ready = commands.add_parser("readiness")
+    ready.add_argument("stage", nargs="?", choices=["all", "product", "rules", "ux", "spec"], default="all")
+    resume = commands.add_parser("resume")
+    for sub in (ready, resume):
+        sub.add_argument("--feature")
+        sub.add_argument("--requirement")
+    commands.add_parser("impact").add_argument("id")
     rules = commands.add_parser("rules")
     rules.add_argument("action", choices=["validate", "impact", "coverage", "stale"])
     rules.add_argument("--rule")
@@ -66,7 +76,16 @@ def main(argv=None):
     try:
         root = args.root.resolve(strict=True)
         config = load(root)
-        if args.command == "rules":
+        import readiness
+        if args.command == "start":
+            result = readiness.start(root, args.ui, args.enforce)
+        elif args.command == "readiness":
+            result = readiness.report(root, config, args.stage, args.feature, args.requirement)
+        elif args.command == "impact":
+            result = readiness.report(root, config, impact=args.id)
+        elif args.command == "resume":
+            result = readiness.resume(root, config, args.feature, args.requirement)
+        elif args.command == "rules":
             from rules import report
             result = report(root, args.action, args.rule)
         elif args.command == "index":

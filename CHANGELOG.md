@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 · 2026-12-30
+
+- Added opt-in product readiness, traceability, scoped context, impact and resume. Existing installations remain advisory.
+- Includes the 0.9 product milestone with product-discovery, business-rules, optional design-engineering and nine stage prefixes. No intermediate install needed.
+
 ## 0.8.0 · 2026-12-29
 
 - Added direct, clarify and grill-me modes to requirements discovery, context selection and workflow records.

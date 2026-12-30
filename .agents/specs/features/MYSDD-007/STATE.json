@@ -1,0 +1,26 @@
+{
+  "feature": "MYSDD-007",
+  "name": "Produto e experiência",
+  "stage": "delivery",
+  "requirements": {
+    "REQ-PRODUCT-001": {
+      "status": "verified",
+      "tasks": [
+        "T-8"
+      ],
+      "evidence": [
+        "harness:evidence/4f1a3c9a870743a29668987edb652e66.json"
+      ],
+      "workflow": {
+        "discovery_mode": "clarify",
+        "scoped_risk": true,
+        "controls": [],
+        "kind": "new_feature",
+        "context_id": "25b4f94f6b98ecc94547ec839b6953c81e6ef25af83ee90f2661817d149a9d37",
+        "approval_declared": true
+      },
+      "blocked_by": null
+    }
+  },
+  "updated_at": "2026-12-30T03:18:57.687969+00:00"
+}

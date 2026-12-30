@@ -9,5 +9,6 @@ Status: draft
 Risk: medium
 
 Given <preconditions>, when <action>, expect <observable result>.
-Exceptions and invariants: <limits, errors and side effects>.
 Examples: <normal case>, <threshold>, <invalid case>.
+
+Exceptions: <invariants, invalid cases and recovery>

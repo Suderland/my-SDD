@@ -60,3 +60,8 @@ If the project uses the Development Harness, use its evidence gate for persisted
 6. Report PASS, FAIL, BLOCKED or NOT_APPLICABLE per check. Include omissions, residual
    risks, reproduction and cleanup. For linked rules use assets/VERIFICATION_REPORT.md.
    A report is a declaration. Only the Harness can issue a verified receipt.
+
+In projects using readiness, check impacted objectives and journeys before verification.
+For UI review the actual flow at narrow and wide widths, keyboard and recovery states.
+Compare production behavior to the approved journey. Prototype screenshots alone
+cannot establish production acceptance.

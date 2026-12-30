@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia de importação</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+body{background:#eef3f3;color:var(--ink);font:1rem/1.55 system-ui;margin:var(--gap)}
+main{max-width:34rem;margin:8vh auto;padding:clamp(1rem,5vw,3rem);background:var(--surface);border-radius:var(--radius)}
+button{font:inherit;padding:.75rem 1rem;color:white;background:var(--primary);border:0;border-radius:var(--radius)}
+:focus-visible{outline:3px solid #873c08;outline-offset:4px}h1{line-height:1.2}
+</style>
+<main><small>PROTÓTIPO · DADOS FICTÍCIOS</small>
+<h1>Revisar importação</h1><p>Dois registros disponíveis. Nenhum dado será gravado.</p>
+<label><input type="checkbox" id="invalid"> Simular arquivo inválido</label>
+<p role="status" id="message">Confira o lote antes de continuar.</p>
+<button type="button">Conferir lote</button></main>
+<script>
+const button=document.querySelector('button'), box=document.querySelector('input');
+const states=[['Confira o lote antes de continuar.','Conferir lote'],
+ ['Dois registros válidos. Deseja confirmar?','Confirmar'],
+ ['Simulação concluída.','Recomeçar'],['Arquivo inválido. Corrija o lote e tente novamente.','Voltar']];
+let step=0;
+button.onclick=()=>{
+ step=step===0?(box.checked?3:1):step===1?2:0;
+ box.disabled=step!==0;
+ document.querySelector('#message').textContent=states[step][0];
+ button.textContent=states[step][1];
+};
+</script></html>

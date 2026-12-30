@@ -5,6 +5,8 @@
 | Skill | Purpose |
 |---|---|
 | `requirements-discovery` | Resolve consequential ambiguity after inspecting existing context. |
+| `product-discovery` | Capture audience, evidence, MVP, appetite, objective metrics and experiments. |
+| `business-rules` | Model domain invariants, edge cases and decision tables. |
 | `spec-lifecycle` | Create, plan, task, track and reconcile feature Specs. |
 | `architecture` | System boundaries, dependency direction, DDD/Clean/Hexagonal trade-offs. |
 | `software-design` | SOLID, cohesion/coupling, abstractions, patterns and maintainability. |
@@ -24,6 +26,8 @@
 - `observability`
 
 ## Frontend pack
+
+- `design-engineering` · Journeys, optional offline prototypes and visual checks.
 
 - `frontend-development`
 - `accessibility`

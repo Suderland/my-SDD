@@ -1,0 +1,14 @@
+{
+  "frame": "<Figma frame, version and mode or local reference>",
+  "tokens": {"color.primary": "#075c55", "space.md": "1rem"},
+  "assets": [
+    {
+      "id": "AST-001",
+      "approved": false,
+      "brief": "<description of the original asset>",
+      "alt": "<accessible text>",
+      "size": "1024x1024",
+      "rights": "<usage rights and provenance>"
+    }
+  ]
+}

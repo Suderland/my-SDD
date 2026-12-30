@@ -1,6 +1,6 @@
 # my-SDD | Requisitos do framework
 
-Versão 0.8.0 · [Acompanhamento](ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md)
+Versão 1.0.0 · [Acompanhamento](ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md)
 
 **Objetivo.** Um mantenedor instala práticas de engenharia reutilizáveis. Um agente carrega o contexto necessário, executa uma tarefa e entrega evidência verificável. Um revisor consegue identificar a regra, a implementação a validar e o teste responsável pelo aceite. As regras de negócio pertencem a cada projeto.
 
@@ -115,3 +115,11 @@ sequenceDiagram
 ### RF-SDD-11
 
 **Descoberta proporcional** · REQ-DISC-001. Ajustar a entrevista às decisões pendentes antes da implementação. [Spec](.agents/specs/features/MYSDD-006/SPEC.md).
+
+### RF-SDD-12
+
+**Produto e experiência** · REQ-PRODUCT-001. Compor comandos e modos, gerar modelos opcionais, preservar decisões existentes e iniciar protótipo offline. [Spec](.agents/specs/features/MYSDD-007/SPEC.md).
+
+### RF-SDD-13
+
+**Prontidão e impacto** · REQ-READY-001. Verificar critérios e relações entre objetivos, regras, jornadas e requisitos. Impedir início e conclusão com lacunas em projetos aderentes. Manter o fluxo legado. [Spec](.agents/specs/features/MYSDD-008/SPEC.md).
