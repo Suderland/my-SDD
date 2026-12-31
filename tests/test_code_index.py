@@ -157,3 +157,23 @@ class B:
         self.assertEqual(self.cli("use")["matches"][0]["calls"][0]["status"], "candidate")
         lib.unlink()
         self.assertEqual(self.cli("use")["matches"][0]["calls"][0]["status"], "unresolved")
+
+    def test_language_boundary(self):
+        import sqlite3
+        sys.path.insert(0, str(CLI.parent))
+        self.addCleanup(sys.path.pop, 0)
+        from code_index import SCHEMA, insert_file, lookup
+        from code_symbols import Symbol
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        db.executescript(SCHEMA)
+        for path, name, targets in [("api.py", "normalize", set()), ("ui.js", "view", {"normalize", "render"}),
+                                    ("ui.ts", "render", set())]:
+            insert_file(db, path, "hash", b"source", [Symbol(name, "function", 1, 1, calls=targets)])
+        result = {}
+        lookup(db, "normalize", 5, result)
+        self.assertEqual(result["matches"][0]["callers"], [])
+        lookup(db, "view", 5, result)
+        self.assertEqual(result["matches"][0]["calls"], [
+            {"name":"normalize", "status":"unresolved"}, {"name":"render", "status":"candidate"}])

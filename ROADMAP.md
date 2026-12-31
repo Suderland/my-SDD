@@ -137,4 +137,4 @@ Nenhuma registrada.
 
 |Requisito e SPEC|Entrega|Prioridade · pts · nota|Estado|Dependências|Tarefas e prova|
 |---|---|---|---|---|---|
-|[RF-SDD-16](REQUIREMENTS.md#rf-sdd-16) · [REQ-INDEX-001](.agents/specs/features/MYSDD-011/SPEC.md)|Índice local de código|P0 · 5|Verificado|REQ-REUSE-001|[T-12](.agents/specs/features/MYSDD-011/TASKS.md) · [recibo](.agents/specs/features/MYSDD-011/evidence/1e73e18e6d74491190e7ed5304564300.json)|
+|[RF-SDD-16](REQUIREMENTS.md#rf-sdd-16) · [REQ-INDEX-001](.agents/specs/features/MYSDD-011/SPEC.md)|Índice local de código|P0 · 5|Verificado|REQ-REUSE-001|[T-12](.agents/specs/features/MYSDD-011/TASKS.md) · [recibo](.agents/specs/features/MYSDD-011/evidence/fef12c720d56422ea22435db8aebc35f.json)|

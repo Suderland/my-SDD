@@ -88,13 +88,15 @@ def absolute_target(path, target):
 
 def insert_file(db, path, fingerprint, raw, rows):
     db.execute("INSERT INTO files VALUES(?,?,?)", (path, fingerprint, bool(TEST.search(path))))
+    # Keep a shared namespace for interoperable JavaScript and TypeScript sources.
+    namespace = "py:" if path.endswith(".py") else "js:"
     lines = raw.decode().splitlines()
     for row in rows:
         leaf = row.name.split(".")[-1]
         key = db.execute("INSERT INTO symbols VALUES(NULL,?,?,?,?,?,?,?)",
                          (path, row.name, leaf, row.kind, row.start, row.end, row.fingerprint)).lastrowid
-        db.executemany("INSERT INTO bindings VALUES(?,?)", ((name, key) for name in sorted(bindings(path, row))))
-        targets = {absolute_target(path, name) for name in row.calls}
+        db.executemany("INSERT INTO bindings VALUES(?,?)", ((namespace + name, key) for name in sorted(bindings(path, row))))
+        targets = {namespace + absolute_target(path, name) for name in row.calls}
         db.executemany("INSERT INTO calls VALUES(?,?)", ((key, target) for target in sorted(targets)))
         # Only explicit markers on the declaration or the comment immediately above it.
         marker = lines[row.start-1]
@@ -119,7 +121,7 @@ def refresh(db, root):
             except (ImportError, AttributeError, TypeError, ValueError):
                 skipped["missing_or_incompatible_parser"] += 1
                 continue
-        fingerprint = digest(b"v2:" + raw)
+        fingerprint = digest(b"v3:" + raw)
         if previous.pop(path, None) == fingerprint:
             continue
         db.execute("DELETE FROM files WHERE path=?", (path,))
@@ -179,7 +181,7 @@ def lookup(db, symbol, limit, result):
         for target, count in bounded("""SELECT target, (SELECT count(*) FROM bindings b WHERE b.target=calls.target)
                                         FROM calls WHERE caller=? ORDER BY target""", row["id"]):
             status = "unresolved" if not count else "candidate" if count == 1 else "ambiguous"
-            item["calls"].append(dict(name=target, status=status))
+            item["calls"].append(dict(name=target.partition(":")[2], status=status))
         for label, test in (("callers", 0), ("tests", 1)):
             item[label] = [location(r) for r in bounded("""
                 SELECT DISTINCT s.* FROM bindings b JOIN calls c ON c.target=b.target

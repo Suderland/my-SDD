@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 · 2026-12-31
+
+- Isolate Python calls from JS/TS in both lookup directions. Retain JS-to-TS candidates and invalidate prior caches.
+
 ## 1.3.1 · 2026-12-31
 
 - Preserve explicit Python imports, aliases and self/cls owners in forward and reverse lookups. Rebuild cached bindings automatically. Requirement markers remain REQ-*.

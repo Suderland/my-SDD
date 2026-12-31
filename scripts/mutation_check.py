@@ -8,6 +8,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTANTS = [
+    ("language-boundary", ".agents/harness/code_index.py", 'else "js:"', 'else "py:"', "test_code_index.IndexTests.test_language_boundary"),
     ("import-origin", ".agents/harness/code_symbols.py", "if target.id in self.imports:", "if False:", "test_code_index.IndexTests.test_qualified_calls_unit"),
     ("method-owner", ".agents/harness/code_symbols.py", 'target.id in ("self", "cls")', "False", "test_code_index.IndexTests.test_qualified_calls_integration"),
     ("index-refresh", ".agents/harness/code_index.py", "previous.pop(path, None) == fingerprint", "previous.pop(path, None) is not None", "test_code_index.IndexTests.test_invalidated"),
