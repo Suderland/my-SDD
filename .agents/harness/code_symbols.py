@@ -21,6 +21,39 @@ class PythonSymbols(ast.NodeVisitor):
     def __init__(self):
         self.rows = []
         self.scope = []
+        self.imports = {}
+
+    def visit_Import(self, node):
+        for alias in node.names:
+            root = alias.name.split(".")[0]
+            self.imports[alias.asname or root] = alias.name if alias.asname else root
+
+    def visit_ImportFrom(self, node):
+        for alias in node.names:
+            if alias.name != "*":
+                module = (node.module + ".") if node.module else ""
+                self.imports[alias.asname or alias.name] = "." * node.level + module + alias.name
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)):
+            self.imports.pop(node.id, None)
+
+    def visit_arg(self, node):
+        self.imports.pop(node.arg, None)
+
+    def call_name(self, target):
+        parts = []
+        while isinstance(target, ast.Attribute):
+            parts.append(target.attr)
+            target = target.value
+        if isinstance(target, ast.Name):
+            if target.id in self.imports:
+                return ".".join([self.imports[target.id], *reversed(parts)])
+            if parts and target.id in ("self", "cls") and self.scope[-1].kind == "method":
+                return ".".join([self.scope[-2].name, *reversed(parts)])
+            if not parts:
+                return target.id
+        return parts[0] if parts else None
 
     def definition(self, node):
         name = ".".join([s.name.split(".")[-1] for s in self.scope] + [node.name])
@@ -31,19 +64,21 @@ class PythonSymbols(ast.NodeVisitor):
         if kind != "class":
             row.fingerprint = digest(ast.dump(ast.Module(body=node.body, type_ignores=[])).encode())
         self.rows.append(row)
+        self.imports.pop(node.name, None)
+        outer = self.imports
+        self.imports = outer.copy()
         self.scope.append(row)
         self.generic_visit(node)
         self.scope.pop()
+        self.imports = outer
 
     visit_FunctionDef = visit_AsyncFunctionDef = visit_ClassDef = definition
 
     def visit_Call(self, node):
         if self.scope:
-            target = node.func
-            if isinstance(target, ast.Name):
-                self.scope[-1].calls.add(target.id)
-            elif isinstance(target, ast.Attribute):
-                self.scope[-1].calls.add(target.attr)
+            name = self.call_name(node.func)
+            if name:
+                self.scope[-1].calls.add(name)
         self.generic_visit(node)
 
 

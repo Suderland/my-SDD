@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "security": {
+    "controls": [
+      "data-protection",
+      "input-validation",
+      "supply-chain"
+    ],
+    "report_sha256": "4feb250abc87aef4297034f064dfa6466052ccf72f9568b9a0d0d8f3084bb2b9",
+    "tools": [
+      "index_guard"
+    ]
+  },
+  "id": "1e73e18e6d74491190e7ed5304564300",
+  "feature": "MYSDD-011",
+  "requirement": "REQ-INDEX-001",
+  "timestamp": "2026-12-31T05:53:32.568125+00:00",
+  "passed": true,
+  "snapshot_before": {
+    "sha256": "3e25265d296d5eefb8d2479fada1c78e4aedbfa246f1ad91cea98ff34ab7993e",
+    "files": 214,
+    "bytes": 489294
+  },
+  "snapshot_after": {
+    "sha256": "3e25265d296d5eefb8d2479fada1c78e4aedbfa246f1ad91cea98ff34ab7993e",
+    "files": 214,
+    "bytes": 489294
+  },
+  "state_unchanged": true,
+  "context_id": "593477baf4c2a3cd3008bd4111f20500f5a0115b771e00a03de195dfaa37f70f",
+  "policy_sha256": "4465cacdf17cc7e4968de5805235892c4c126359a1f5da5f97709fd2a248ac4a",
+  "required_categories": [
+    "e2e",
+    "mutation",
+    "security",
+    "unit"
+  ],
+  "waivers": {},
+  "acceptance_tools": [
+    "index_acceptance",
+    "structure"
+  ],
+  "checks": [
+    {
+      "tool": "e2e",
+      "category": "e2e",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 570
+    },
+    {
+      "tool": "index_acceptance",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 1936
+    },
+    {
+      "tool": "index_guard",
+      "category": "security",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 1927
+    },
+    {
+      "tool": "mutation",
+      "category": "mutation",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 6658
+    },
+    {
+      "tool": "structure",
+      "category": "acceptance",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 64
+    },
+    {
+      "tool": "unit",
+      "category": "unit",
+      "status": "passed",
+      "returncode": 0,
+      "elapsed_ms": 64
+    }
+  ],
+  "receipt_sha256": "ef0bbea83ff69297350c7170c8cc83cdfb2977e131aedb88a7206ca4c3d03796"
+}

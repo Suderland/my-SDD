@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 · 2026-12-31
+
+- Preserve explicit Python imports, aliases and self/cls owners in forward and reverse lookups. Rebuild cached bindings automatically. Requirement markers remain REQ-*.
+- Add unit, CLI integration and mutation tests for name collisions.
+
 ## 1.3.0 · 2026-12-30
 
 - Added local incremental SQLite code indexing, symbol lookup, candidate calls, tests, duplicate bodies and requirement links.

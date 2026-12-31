@@ -120,3 +120,40 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(self.cli("save")["matches"][0]["tests"][0]["name"], "test_1")
         self.assertEqual(self.cli("Service.execute")["matches"][0]["calls"][0]["name"], "save")
         self.assertEqual(self.cli("save")["matches"][0]["callers"][0]["name"], "Service.execute")
+
+    def test_qualified_calls_unit(self):
+        sys.path.insert(0, str(CLI.parent))
+        self.addCleanup(sys.path.pop, 0)
+        from code_symbols import extract
+        source = b"""import unicodedata as ud
+from unicodedata import normalize as norm
+def normalize(x): return ud.normalize('NFD', norm('NFD', x))
+def plain(ud): return ud.normalize()
+"""
+        rows = extract(source, "python")
+        self.assertEqual(rows[0].calls, {"unicodedata.normalize"})
+        self.assertNotIn("unicodedata.normalize", rows[1].calls)
+
+    def test_qualified_calls_integration(self):
+        self.api.write_text("""import unicodedata as ud
+from local.maths import normalize as clean
+def normalize(x): return ud.normalize('NFD', x)
+def use(x): return clean(x)
+class A:
+ def run(self): return self.calc()
+ def calc(self): pass
+class B:
+ def calc(self): pass
+""")
+        (self.root / "local").mkdir()
+        lib = self.root / "local/maths.py"
+        lib.write_text("def normalize(x): return x")
+        rows = self.cli("normalize")["matches"]
+        self.assertEqual([c["name"] for c in rows[0]["callers"]], ["use"])
+        self.assertEqual(rows[1]["callers"], [])
+        self.assertEqual(rows[1]["calls"], [{"name":"unicodedata.normalize", "status":"unresolved"}])
+        self.assertEqual(self.cli("A.calc")["matches"][0]["callers"][0]["name"], "A.run")
+        self.assertFalse(self.cli("B.calc")["matches"][0]["callers"])
+        self.assertEqual(self.cli("use")["matches"][0]["calls"][0]["status"], "candidate")
+        lib.unlink()
+        self.assertEqual(self.cli("use")["matches"][0]["calls"][0]["status"], "unresolved")

@@ -3,7 +3,7 @@ from collections import Counter
 from contextlib import closing
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import sqlite3
 import sys
@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS symbols(
  name TEXT, leaf TEXT, kind TEXT, start INTEGER, end INTEGER, body TEXT);
 CREATE TABLE IF NOT EXISTS calls(
  caller INTEGER REFERENCES symbols ON DELETE CASCADE, target TEXT, PRIMARY KEY(caller,target));
+CREATE TABLE IF NOT EXISTS bindings(
+ target TEXT, symbol INTEGER REFERENCES symbols ON DELETE CASCADE, PRIMARY KEY(target,symbol));
+CREATE INDEX IF NOT EXISTS by_symbol ON bindings(symbol);
 CREATE TABLE IF NOT EXISTS requirements(
  symbol INTEGER REFERENCES symbols ON DELETE CASCADE, req TEXT, PRIMARY KEY(symbol,req));
 CREATE INDEX IF NOT EXISTS by_path ON symbols(path);
@@ -64,6 +67,25 @@ def sources(root, skipped):
             yield rel.as_posix(), lang, raw
 
 
+def bindings(path, row):
+    names = {row.name, row.name.split(".")[-1]}
+    if path.endswith(".py"):
+        parts = PurePosixPath(path).with_suffix("").parts
+        if parts[-1] == "__init__":
+            parts = parts[:-1]
+        for start in range(len(parts)):
+            names.add(".".join((*parts[start:], row.name)))
+    return names
+
+
+def absolute_target(path, target):
+    if not target.startswith("."):
+        return target
+    tail = target.lstrip(".")
+    level = len(target) - len(tail)
+    return ".".join((*PurePosixPath(path).parts[:-level], tail))
+
+
 def insert_file(db, path, fingerprint, raw, rows):
     db.execute("INSERT INTO files VALUES(?,?,?)", (path, fingerprint, bool(TEST.search(path))))
     lines = raw.decode().splitlines()
@@ -71,7 +93,9 @@ def insert_file(db, path, fingerprint, raw, rows):
         leaf = row.name.split(".")[-1]
         key = db.execute("INSERT INTO symbols VALUES(NULL,?,?,?,?,?,?,?)",
                          (path, row.name, leaf, row.kind, row.start, row.end, row.fingerprint)).lastrowid
-        db.executemany("INSERT INTO calls VALUES(?,?)", ((key, target) for target in sorted(row.calls)))
+        db.executemany("INSERT INTO bindings VALUES(?,?)", ((name, key) for name in sorted(bindings(path, row))))
+        targets = {absolute_target(path, name) for name in row.calls}
+        db.executemany("INSERT INTO calls VALUES(?,?)", ((key, target) for target in sorted(targets)))
         # Only explicit markers on the declaration or the comment immediately above it.
         marker = lines[row.start-1]
         if row.start > 1 and lines[row.start-2].lstrip().startswith(("#", "//", "/*", "*")):
@@ -95,7 +119,7 @@ def refresh(db, root):
             except (ImportError, AttributeError, TypeError, ValueError):
                 skipped["missing_or_incompatible_parser"] += 1
                 continue
-        fingerprint = digest(b"v1:" + raw)
+        fingerprint = digest(b"v2:" + raw)
         if previous.pop(path, None) == fingerprint:
             continue
         db.execute("DELETE FROM files WHERE path=?", (path,))
@@ -152,14 +176,15 @@ def lookup(db, symbol, limit, result):
                     ambiguous=ambiguous, calls=[], similar=[])
         item["requirements"] = [r[0] for r in bounded(
             "SELECT req FROM requirements WHERE symbol=? ORDER BY req", row["id"])]
-        for target, count in bounded("""SELECT target, (SELECT count(*) FROM symbols WHERE leaf=target)
+        for target, count in bounded("""SELECT target, (SELECT count(*) FROM bindings b WHERE b.target=calls.target)
                                         FROM calls WHERE caller=? ORDER BY target""", row["id"]):
             status = "unresolved" if not count else "candidate" if count == 1 else "ambiguous"
             item["calls"].append(dict(name=target, status=status))
         for label, test in (("callers", 0), ("tests", 1)):
             item[label] = [location(r) for r in bounded("""
-                SELECT s.* FROM calls c JOIN symbols s ON s.id=c.caller JOIN files f ON f.path=s.path
-                WHERE c.target=? AND f.test=? ORDER BY s.path,s.start""", leaf, test)]
+                SELECT DISTINCT s.* FROM bindings b JOIN calls c ON c.target=b.target
+                JOIN symbols s ON s.id=c.caller JOIN files f ON f.path=s.path
+                WHERE b.symbol=? AND f.test=? ORDER BY s.path,s.start""", row["id"], test)]
         if row["body"]:
             item["similar"] = [location(r) for r in bounded("""
                 SELECT * FROM symbols WHERE body=? AND id<>? ORDER BY path,start""", row["body"], row["id"])]

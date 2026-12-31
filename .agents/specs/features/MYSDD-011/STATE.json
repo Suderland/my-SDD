@@ -9,7 +9,7 @@
         "T-12"
       ],
       "evidence": [
-        "harness:evidence/1b72623c0b064be690db1f5722dcc303.json"
+        "harness:evidence/1e73e18e6d74491190e7ed5304564300.json"
       ],
       "workflow": {
         "discovery_mode": "direct",
@@ -26,5 +26,5 @@
       "blocked_by": null
     }
   },
-  "updated_at": "2026-12-31T00:41:51.167825+00:00"
+  "updated_at": "2026-12-31T05:53:32.568588+00:00"
 }
