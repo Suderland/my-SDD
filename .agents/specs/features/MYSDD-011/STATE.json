@@ -1,0 +1,30 @@
+{
+  "feature": "MYSDD-011",
+  "name": "Índice local de código",
+  "stage": "delivery",
+  "requirements": {
+    "REQ-INDEX-001": {
+      "status": "verified",
+      "tasks": [
+        "T-12"
+      ],
+      "evidence": [
+        "harness:evidence/1b72623c0b064be690db1f5722dcc303.json"
+      ],
+      "workflow": {
+        "discovery_mode": "direct",
+        "scoped_risk": true,
+        "controls": [
+          "data-protection",
+          "input-validation",
+          "supply-chain"
+        ],
+        "kind": "new_feature",
+        "context_id": "593477baf4c2a3cd3008bd4111f20500f5a0115b771e00a03de195dfaa37f70f",
+        "approval_declared": true
+      },
+      "blocked_by": null
+    }
+  },
+  "updated_at": "2026-12-31T00:41:51.167825+00:00"
+}

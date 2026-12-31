@@ -13,6 +13,46 @@ flowchart LR
     G --> H["Recibo e auditoria"]
 ```
 
+## Índice local de código
+
+O comando `code-index` atualiza o índice SQLite antes de cada consulta. Sem argumento, apenas atualiza e mostra estatísticas. O comando `index` continua gerando os catálogos de Skills e Specs. Nenhum deles chama um modelo de IA.
+
+```mermaid
+flowchart TD
+    A["Consulta ou atualização"] --> B["Conferir arquivos e hashes"]
+    B --> C{"Arquivo mudou?"}
+    C -->|Sim| D["Extrair símbolos com AST ou Tree-sitter"]
+    C -->|Não| E["Reutilizar metadados"]
+    D --> F["SQLite local"]
+    E --> F
+    F --> G["Chamadas, testes, reuso e requisitos"]
+    G --> H{"Definição única e curta?"}
+    H -->|Sim| I["context --symbol"]
+    H -->|Não| J["Revisar e escolher --source"]
+```
+
+Python usa a biblioteca padrão. Para analisar JavaScript, JSX, TypeScript e TSX, instale uma vez os pacotes opcionais no mesmo ambiente Python do Harness. As versões abaixo foram testadas com Python 3.12.
+
+```sh
+python -m pip install -r .agents/harness/requirements-code-index.txt
+```
+
+Na raiz do seu projeto, substitua `Price.calc` pelo nome de uma classe, função ou método existente. Consulte o manifesto antes de emitir código. Revise os trechos para evitar expor segredos.
+
+```sh
+python .agents/harness/harness.py code-index
+python .agents/harness/harness.py code-index Price.calc --limit 5
+python .agents/harness/harness.py context --symbol Price.calc --phase implementation
+python .agents/harness/harness.py context --symbol Price.calc --phase implementation --emit
+```
+
+- **Impacto direto.** `calls` mostra nomes chamados. `callers` e `tests` listam candidatos que chamam o mesmo nome em fontes e arquivos de teste. Consulte outro símbolo para aprofundar. A resolução por nome pode misturar classes e módulos ou perder aliases, injeção de dependência e chamadas dinâmicas. Confira o contrato e a implementação. O campo `ambiguous` indica homônimos. Uma chamada pode ser `candidate`, `ambiguous` ou `unresolved`.
+- **Reuso.** `similar` encontra corpos iguais pela AST de Python ou pelos bytes do corpo em JS/TS. Compare propósito, parâmetros, efeitos e regras de domínio antes de reutilizar. Para linguagens sem analisador ou buscas por variantes de nome, use `reuse SYMBOL` e a busca textual.
+- **Rastreabilidade.** Coloque um marcador como `# REQ-PRICE-001` ou `// REQ-PRICE-001` imediatamente acima da declaração. Rode `index` ao alterar Specs e estados. O campo `specs` relaciona IDs encontrados no registro de requisitos aos arquivos SPEC que citam o ID. Um marcador não comprova atendimento do requisito.
+- **Referências do editor.** Se um cliente LSP já produziu a lista JSON `Location[]` de `textDocument/references`, use `code-index Price.calc --lsp-refs < referencias.json`. Forneça somente o resultado para aquele símbolo. O Harness aceita caminhos locais indexados, converte a linha para base 1 e não inicia servidores. As referências complementam o relatório da consulta atual.
+- **Limites.** Até 3.000 arquivos de até 512.000 bytes, sem links simbólicos, diretórios ocultos, dependências ou artefatos comuns de build. Fontes não rastreadas podem entrar. A cada consulta o Harness relê os arquivos para conferir hashes, reanalisa os que mudaram e remove registros obsoletos. Veja `scanned`, `parsed`, `removed` e `skipped`. O limite por lista vai de 1 a 20, com padrão 5. Confira `truncated` e `scan_limited`. Para definições de mais de 200 linhas, o campo `source` aponta o primeiro trecho e `partial` é verdadeiro. Em caso de ambiguidade, análise incompleta ou trecho longo, escolha `--source caminho:início-fim` explicitamente.
+- **Privacidade.** O cache descartável `.agents/.harness-state/code-index.sqlite` armazena nomes, caminhos, relações, linhas e hashes. Mantenha a pasta fora do controle de versão. Remova o banco com o Harness parado para reconstruí-lo. Atualize após editar com `code-index` ou na próxima consulta. As Skills e os limites de orçamento se aplicam normalmente ao `context`.
+
 ## Contexto e índices
 
 - `python .agents/harness/harness.py index` gera o mapa raiz de .agents, o catálogo Markdown das Skills e registros JSON. Um projeto sem Specs mantém o diretório vazio. O índice de progresso das features é gerado pelo spec_status.py nas transições. Use `index --check` em CI para detectar divergências nos catálogos. Caminhos de índices manuais conflitantes ficam protegidos no gerador de catálogos.

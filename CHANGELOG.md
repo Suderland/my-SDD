@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 · 2026-12-30
+
+- Added local incremental SQLite code indexing, symbol lookup, candidate calls, tests, duplicate bodies and requirement links.
+- Added bounded context --symbol, optional JS/TS parsers and local LSP reference import. No external model required.
+
 ## 1.2.0 · 2026-12-30
 
 - Added task-scoped Ponytail, method reuse review, local symbol search and bounded source excerpts.

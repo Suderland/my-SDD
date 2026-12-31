@@ -8,6 +8,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTANTS = [
+    ("index-refresh", ".agents/harness/code_index.py", "previous.pop(path, None) == fingerprint", "previous.pop(path, None) is not None", "test_code_index.IndexTests.test_invalidated"),
+    ("index-ambiguity", ".agents/harness/code_index.py", "if count == 1 else", "if count >= 1 else", "test_code_index.IndexTests.test_ambiguity_and_limits"),
     ("risk-signal", ".agents/harness/risk.py", "text = normalized(task)", 'text = ""', "test_release.ContextTests.test_mixed"),
     ("review-expiry", ".agents/harness/review.py", "> datetime.now(timezone.utc).date()", "< datetime.now(timezone.utc).date()", "test_release.ReviewTests.test_expiry"),
     ("required-report", ".agents/harness/review.py", "sorted(rows) == risks", "True", "test_release.ReviewTests.test_incomplete"),

@@ -44,7 +44,10 @@ Never rewrite shared history without explicit authorization.
 
 ## Method reuse
 
-Before adding a method, run python .agents/harness/harness.py reuse SYMBOL and search
+Before exploring a symbol, run python .agents/harness/harness.py code-index SYMBOL.
+Use context --symbol for an exact short definition. Check ambiguous calls, tests and
+incomplete results in source. Fall back to reuse SYMBOL for missing or unsupported
+definitions. Refresh code-index after edits. Before adding methods also search
 by behavior. Compare contracts and callers. Reuse equivalent policy within its domain.
 Explain necessary separation at VERIFY. Keep Clean Architecture, SOLID, DDD, TDD,
 security and applicable Skills. /ponytail [lite|full|ultra|off] adds task-scoped review

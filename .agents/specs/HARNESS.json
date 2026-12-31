@@ -320,6 +320,34 @@
         "test_context_guard.py",
         "-v"
       ]
+    },
+    "index_guard": {
+      "category": "security",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_code_index.py",
+        "-v"
+      ]
+    },
+    "index_acceptance": {
+      "category": "acceptance",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_code_index.py",
+        "-v"
+      ]
     }
   },
   "acceptance": {
@@ -382,6 +410,10 @@
     "REQ-REUSE-001": [
       "reuse_acceptance",
       "structure"
+    ],
+    "REQ-INDEX-001": [
+      "index_acceptance",
+      "structure"
     ]
   },
   "source_paths": [
@@ -411,6 +443,10 @@
         "supply-chain"
       ],
       "REQ-REUSE-001": [
+        "input-validation",
+        "data-protection"
+      ],
+      "REQ-INDEX-001": [
         "input-validation",
         "data-protection"
       ]

@@ -53,8 +53,13 @@ def main(argv=None):
     context.add_argument("--known", action="append", default=[])
     context.add_argument("--session", help="Unique ID of a confirmed live context")
     context.add_argument("--whole-skills", action="store_true")
+    context.add_argument("--symbol", help="Include one complete and unambiguous indexed definition")
     context.add_argument("--source", action="append", default=[], metavar="PATH:START-END")
     context.add_argument("--complexity", choices=["auto", *efficiency.TARGETS], default="auto")
+    code = commands.add_parser("code-index", help="Refresh local symbol metadata and optionally inspect a symbol")
+    code.add_argument("symbol", nargs="?")
+    code.add_argument("--limit", type=int, default=5)
+    code.add_argument("--lsp-refs", action="store_true", help="Read textDocument/references result from stdin")
     reuse = commands.add_parser("reuse")
     reuse.add_argument("symbol")
     reuse.add_argument("--same-body", action="store_true", help="Also compare Python method bodies via AST")
@@ -109,6 +114,10 @@ def main(argv=None):
             result = report(root, args.action, args.rule)
         elif args.command == "index":
             result = generate(root, args.check)
+        elif args.command == "code-index":
+            from code_index import inspect_code
+            with operation_lock(root):
+                result = inspect_code(root, args.symbol, args.limit, args.lsp_refs)
         elif args.command == "reuse":
             from reuse import search
             result = search(root, args.symbol, args.same_body)
@@ -117,6 +126,9 @@ def main(argv=None):
                 result = efficiency.metrics(root, args, config)
         elif args.command == "context":
             with operation_lock(root):
+                if args.symbol is not None:
+                    from code_index import resolve_source
+                    args.source.append(resolve_source(root, args.symbol))
                 prior = efficiency.known(root, args.session)
                 manifest, documents, hit = select(
                     root, config, kind=args.kind, task=args.task, feature=args.feature, specs=args.spec,

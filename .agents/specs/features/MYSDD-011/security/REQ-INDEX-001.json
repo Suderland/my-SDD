@@ -1,0 +1,17 @@
+{
+  "requirement": "REQ-INDEX-001",
+  "controls": {
+    "input-validation": {
+      "status": "PASS",
+      "tool": "index_guard"
+    },
+    "data-protection": {
+      "status": "PASS",
+      "tool": "index_guard"
+    },
+    "supply-chain": {
+      "status": "PASS",
+      "tool": "index_guard"
+    }
+  }
+}

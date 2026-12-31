@@ -1,8 +1,8 @@
-# my-SDD 1.2.0
+# my-SDD 1.3.0
 
 O my-SDD ajuda um agente a transformar uma ideia em uma entrega verificável. A equipe define o problema, registra regras, desenha a experiência quando necessário e especifica o comportamento antes da implementação. O Harness seleciona o contexto, verifica a prontidão, executa os testes configurados e registra evidências.
 
-[Ponytail](#ponytail-e-reuso-de-métodos) · [Métricas](#contexto-incremental-e-métricas) · [Perfis](#perfis-de-projeto) · [Começar um projeto](#primeiro-projeto) · [Arquitetura](#arquitetura-do-produto-à-entrega) · [Comandos de conversa](#comandos-de-etapa) · [Prontidão](#prontidão-e-impacto) · [Referência completa](#referência-de-comandos) · [Migrar](#migração-da-versão-08)
+[Índice local](#índice-local-de-código) · [Ponytail](#ponytail-e-reuso-de-métodos) · [Métricas](#contexto-incremental-e-métricas) · [Perfis](#perfis-de-projeto) · [Começar um projeto](#primeiro-projeto) · [Arquitetura](#arquitetura-do-produto-à-entrega) · [Comandos de conversa](#comandos-de-etapa) · [Prontidão](#prontidão-e-impacto) · [Referência completa](#referência-de-comandos) · [Migrar](#migração-da-versão-08)
 
 ## Primeiro projeto
 
@@ -65,7 +65,7 @@ python scripts/my_sdd.py status ../pedidos
 
 O arquivo `.my-sdd.json` registra perfis, pacotes e hashes. O comando `update` preserva Specs e soma pacotes. Se um projeto já possui frontend, adicionar backend mantém ambos. O perfil `minimal` aceita planejamento, exige ausência de pacotes técnicos e pode evoluir para um perfil especializado. Sem perfil salvo ou solicitado, as opções tradicionais mantêm o contrato genérico. Revise conflitos locais antes de usar `--force`, que cria uma cópia de segurança.
 
-**Medição reproduzível.** Para comparar, repita o primeiro exemplo em outra pasta trocando `--profile backend` por `--backend` e acrescentando `--skill backend-development` ao comando `context`. Em instalações limpas, o contexto estimado passou de 6.204 para 3.961 tokens (36,2% a menos). Ambos selecionaram `testing`, `backend-development`, `security` e os controles de API, autorização e validação de entradas. O perfil dispensa instruções de interface nessa tarefa. O custo real depende do modelo, do editor e dos documentos do projeto. A estimativa mede apenas o contexto selecionado pelo Harness.
+**Medição reproduzível.** Para comparar, repita o primeiro exemplo em outra pasta trocando `--profile backend` por `--backend` e acrescentando `--skill backend-development` ao comando `context`. Em instalações limpas, o contexto estimado passou de 6.286 para 4.043 tokens (35,7% a menos). Ambos selecionaram `testing`, `backend-development`, `security` e os controles de API, autorização e validação de entradas. O perfil dispensa instruções de interface nessa tarefa. O custo real depende do modelo, do editor e dos documentos do projeto. A estimativa mede apenas o contexto selecionado pelo Harness.
 
 ## Arquitetura do produto à entrega
 
@@ -290,6 +290,46 @@ python .agents/harness/harness.py context --task "/grill-me Criar carteira" --em
 
 Use as mesmas opções em `transition` ao iniciar o requisito. A prioridade é modo explícito, prefixo, avaliação de incerteza (`none`, `focused`, `broad`) e por fim rota da fase. Sem avaliação, uma rota que inclui a Skill sugere `clarify`, as demais sugerem `direct`. Reavalie a sugestão após consultar o projeto. O modo direto preserva controles e aprovações. Se faltar decisão indispensável, o agente informa o impedimento.
 
+## Índice local de código
+
+O comando `code-index` atualiza o índice SQLite antes de cada consulta. Sem argumento, apenas atualiza e mostra estatísticas. O comando `index` continua gerando os catálogos de Skills e Specs. Nenhum deles chama um modelo de IA.
+
+```mermaid
+flowchart TD
+    A["Consulta ou atualização"] --> B["Conferir arquivos e hashes"]
+    B --> C{"Arquivo mudou?"}
+    C -->|Sim| D["Extrair símbolos com AST ou Tree-sitter"]
+    C -->|Não| E["Reutilizar metadados"]
+    D --> F["SQLite local"]
+    E --> F
+    F --> G["Chamadas, testes, reuso e requisitos"]
+    G --> H{"Definição única e curta?"}
+    H -->|Sim| I["context --symbol"]
+    H -->|Não| J["Revisar e escolher --source"]
+```
+
+Python usa a biblioteca padrão. Para analisar JavaScript, JSX, TypeScript e TSX, instale uma vez os pacotes opcionais no mesmo ambiente Python do Harness. As versões abaixo foram testadas com Python 3.12.
+
+```sh
+python -m pip install -r .agents/harness/requirements-code-index.txt
+```
+
+Na raiz do seu projeto, substitua `Price.calc` pelo nome de uma classe, função ou método existente. Consulte o manifesto antes de emitir código. Revise os trechos para evitar expor segredos.
+
+```sh
+python .agents/harness/harness.py code-index
+python .agents/harness/harness.py code-index Price.calc --limit 5
+python .agents/harness/harness.py context --symbol Price.calc --phase implementation
+python .agents/harness/harness.py context --symbol Price.calc --phase implementation --emit
+```
+
+- **Impacto direto.** `calls` mostra nomes chamados. `callers` e `tests` listam candidatos que chamam o mesmo nome em fontes e arquivos de teste. Consulte outro símbolo para aprofundar. A resolução por nome pode misturar classes e módulos ou perder aliases, injeção de dependência e chamadas dinâmicas. Confira o contrato e a implementação. O campo `ambiguous` indica homônimos. Uma chamada pode ser `candidate`, `ambiguous` ou `unresolved`.
+- **Reuso.** `similar` encontra corpos iguais pela AST de Python ou pelos bytes do corpo em JS/TS. Compare propósito, parâmetros, efeitos e regras de domínio antes de reutilizar. Para linguagens sem analisador ou buscas por variantes de nome, use `reuse SYMBOL` e a busca textual.
+- **Rastreabilidade.** Coloque um marcador como `# REQ-PRICE-001` ou `// REQ-PRICE-001` imediatamente acima da declaração. Rode `index` ao alterar Specs e estados. O campo `specs` relaciona IDs encontrados no registro de requisitos aos arquivos SPEC que citam o ID. Um marcador não comprova atendimento do requisito.
+- **Referências do editor.** Se um cliente LSP já produziu a lista JSON `Location[]` de `textDocument/references`, use `code-index Price.calc --lsp-refs < referencias.json`. Forneça somente o resultado para aquele símbolo. O Harness aceita caminhos locais indexados, converte a linha para base 1 e não inicia servidores. As referências complementam o relatório da consulta atual.
+- **Limites.** Até 3.000 arquivos de até 512.000 bytes, sem links simbólicos, diretórios ocultos, dependências ou artefatos comuns de build. Fontes não rastreadas podem entrar. A cada consulta o Harness relê os arquivos para conferir hashes, reanalisa os que mudaram e remove registros obsoletos. Veja `scanned`, `parsed`, `removed` e `skipped`. O limite por lista vai de 1 a 20, com padrão 5. Confira `truncated` e `scan_limited`. Para definições de mais de 200 linhas, o campo `source` aponta o primeiro trecho e `partial` é verdadeiro. Em caso de ambiguidade, análise incompleta ou trecho longo, escolha `--source caminho:início-fim` explicitamente.
+- **Privacidade.** O cache descartável `.agents/.harness-state/code-index.sqlite` armazena nomes, caminhos, relações, linhas e hashes. Mantenha a pasta fora do controle de versão. Remova o banco com o Harness parado para reconstruí-lo. Atualize após editar com `code-index` ou na próxima consulta. As Skills e os limites de orçamento se aplicam normalmente ao `context`.
+
 ## Ponytail e reuso de métodos
 
 O contrato exige procurar métodos existentes antes de criar outro. Use [Ponytail](.agents/skills/ponytail/SKILL.md) para aprofundar a revisão. A abordagem é inspirada no [projeto Ponytail](https://github.com/DietrichGebert/ponytail). No my-SDD cada pedido define seu nível. Coloque o comando primeiro, seguido da etapa e do modo de entrevista, se necessários.
@@ -361,12 +401,12 @@ A meta é consultiva. Se `over_target` for verdadeiro, revise o escopo. O teto `
 
 | Fase | Sem reutilização | Sessão contínua |
 |---|---:|---:|
-| Planejamento | 5.366 | 5.366 |
-| Implementação | 3.961 | 780 |
-| Verificação | 4.936 | 1.350 |
-| Total estimado | 14.263 | 7.496 |
+| Planejamento | 5.448 | 5.448 |
+| Implementação | 4.043 | 780 |
+| Verificação | 5.018 | 1.350 |
+| Total estimado | 14.509 | 7.578 |
 
-A redução de 47,4% mede documentos do Harness pelo estimador de bytes UTF-8 dividido por três com margem por arquivo. O valor exclui o restante do histórico, metadados da resposta, ferramentas externas e geração do modelo. Compare também aprovação dos testes, retrabalho e riscos.
+A redução de 47,8% mede documentos do Harness pelo estimador de bytes UTF-8 dividido por três com margem por arquivo. O valor exclui o restante do histórico, metadados da resposta, ferramentas externas e geração do modelo. Compare também aprovação dos testes, retrabalho e riscos.
 
 ## Economia de contexto
 

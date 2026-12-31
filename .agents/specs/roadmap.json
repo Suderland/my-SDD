@@ -66,6 +66,12 @@
       "title": "Reuso e contexto incremental",
       "phase": "Eficiência",
       "release": "1.2.0"
+    },
+    {
+      "id": "S12",
+      "title": "Índice local de código",
+      "phase": "Eficiência",
+      "release": "1.3.0"
     }
   ],
   "items": [
@@ -223,6 +229,17 @@
       "points": 5,
       "depends": [
         "REQ-PROFILE-001"
+      ]
+    },
+    {
+      "id": "REQ-INDEX-001",
+      "ref": "RF-SDD-16",
+      "title": "Índice local de código",
+      "sprint": "S12",
+      "priority": "P0",
+      "points": 5,
+      "depends": [
+        "REQ-REUSE-001"
       ]
     }
   ],

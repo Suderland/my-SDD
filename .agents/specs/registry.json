@@ -169,6 +169,24 @@
     "features/MYSDD-010/security/REQ-REUSE-001.json": {
       "path": "features/MYSDD-010/security/REQ-REUSE-001.json"
     },
+    "features/MYSDD-011/PLAN.md": {
+      "path": "features/MYSDD-011/PLAN.md"
+    },
+    "features/MYSDD-011/SPEC.md": {
+      "path": "features/MYSDD-011/SPEC.md"
+    },
+    "features/MYSDD-011/STATE.json": {
+      "path": "features/MYSDD-011/STATE.json",
+      "requirements": [
+        "REQ-INDEX-001"
+      ]
+    },
+    "features/MYSDD-011/TASKS.md": {
+      "path": "features/MYSDD-011/TASKS.md"
+    },
+    "features/MYSDD-011/security/REQ-INDEX-001.json": {
+      "path": "features/MYSDD-011/security/REQ-INDEX-001.json"
+    },
     "roadmap.json": {
       "path": "roadmap.json"
     }

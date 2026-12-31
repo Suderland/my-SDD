@@ -13,3 +13,4 @@ Generated from feature `STATE.json` files. Do not hand-edit progress values.
 | MYSDD-008 | Prontidão e impacto | delivery | 1/1 (100%) | — |
 | MYSDD-009 | Perfis de projeto | delivery | 1/1 (100%) | — |
 | MYSDD-010 | Reuso e contexto incremental | delivery | 1/1 (100%) | — |
+| MYSDD-011 | Índice local de código | delivery | 1/1 (100%) | — |

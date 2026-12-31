@@ -131,3 +131,7 @@ sequenceDiagram
 ### RF-SDD-15
 
 **Reuso e contexto incremental** · REQ-REUSE-001. Revisar métodos e medir contexto sem relaxar controles. [Spec](.agents/specs/features/MYSDD-010/SPEC.md).
+
+### RF-SDD-16
+
+**Índice local de código** · REQ-INDEX-001. Consultar símbolos, dependências, testes e requisitos com atualização incremental. [Spec](.agents/specs/features/MYSDD-011/SPEC.md).
